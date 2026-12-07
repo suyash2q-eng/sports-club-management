@@ -46,20 +46,20 @@
 <span class="material-symbols-outlined text-xl" aria-hidden="true">light_mode</span>
 </button>
 {% if request.user.is_authenticated %}
-<a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="{% url 'dashboard' %}">
+<a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-4 sm:px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="{% url 'dashboard' %}">
         Dashboard
       </a>
 <form method="post" action="{% url 'logout' %}" class="inline">
 {% csrf_token %}
-<button class="bg-surface-container-lowest text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" type="submit">
+<button class="bg-surface-container-lowest text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full px-4 sm:px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" type="submit">
           Sign out
         </button>
 </form>
 {% else %}
-<a class="hidden sm:inline-flex bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
+<a class="hidden sm:inline-flex bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-4 sm:px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
         Sign in
       </a>
-<a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary dark:bg-primary dark:text-on-primary dark:hover:bg-primary-container dark:hover:text-on-primary rounded-full px-6 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="signup">
+<a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary dark:bg-primary dark:text-on-primary dark:hover:bg-primary-container dark:hover:text-on-primary rounded-full px-4 sm:px-6 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="signup">
         Join now
       </a>
 {% endif %}
