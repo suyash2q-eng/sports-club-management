@@ -1,0 +1,51 @@
+{% extends 'sports/base.html' %}
+{% block title %}Registrations{% endblock %}
+{% block heading %}Tournament Registrations{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <form method="get" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by member or tournament...">
+        </div>
+        <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+    <span class="result-count">{{ registrations|length }} registration{{ registrations|length|pluralize }}</span>
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Tournament</th>
+                    <th>Team</th>
+                    <th>Registered</th>
+                    <th>Payment</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registrations %}
+                <tr>
+                    <td><strong>{{ r.member.name }}</strong></td>
+                    <td>{{ r.tournament.tournament_name }}</td>
+                    <td>{{ r.team_name|default:"—" }}</td>
+                    <td>{{ r.registration_date }}</td>
+                    <td>
+                        {% if r.payment_status == 'paid' %}<span class="pill pill-green">{{ r.payment_status }}</span>
+                        {% elif r.payment_status == 'pending' %}<span class="pill pill-orange">{{ r.payment_status }}</span>
+                        {% else %}<span class="pill pill-grey">{{ r.payment_status|default:"—" }}</span>{% endif %}
+                    </td>
+                    <td>{{ r.result|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="bi bi-pencil-square"></i> No registrations found.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

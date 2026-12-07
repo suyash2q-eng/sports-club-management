@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+{% include 'sports/_stitch_head.html' %}
+<title>{% block title %}Sign in{% endblock %} · SPORTS CLUB</title>
+<style>
+  .stitch-field-wrap input {
+    width: 100%;
+    border-radius: 0.75rem;
+    background-color: #ecf7e4;
+    border: 1px solid rgba(189, 202, 188, 0.7);
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    font-family: Inter, sans-serif;
+    font-size: 0.875rem;
+    color: #151e12;
+    outline: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  }
+  .stitch-field-wrap.has-toggle input {
+    padding-right: 2.75rem;
+  }
+  .stitch-field-wrap input:focus {
+    background-color: #ffffff;
+    border-color: #006a36;
+    box-shadow: 0 0 0 3px rgba(0, 106, 54, 0.16);
+  }
+  .stitch-field-error .stitch-field-wrap input {
+    border-color: #ba1a1a;
+    background-color: #fff8f7;
+  }
+  .stitch-help ul {
+    margin-top: 0.25rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+</style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col">
+  <header class="sticky top-4 z-50 w-full bg-transparent">
+    <nav class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 gap-3">
+      <a class="flex items-center gap-2.5 bg-surface-container-lowest shadow-sm rounded-full px-5 py-2.5 active:scale-95 transition-all duration-200" href="{% url 'home' %}">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">SPORTS CLUB</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a class="bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-5 py-2.5 font-label-md text-label-md font-semibold shadow-sm inline-flex items-center gap-1.5 transition-colors" href="{% url 'home' %}">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          Home
+        </a>
+        <a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary rounded-full px-5 py-2.5 font-label-md text-label-md font-semibold shadow-sm transition-colors" href="{% if request.resolver_match.url_name == 'login' %}{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}{% else %}{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}{% endif %}">
+          {% if request.resolver_match.url_name == 'login' %}Join now{% else %}Sign in{% endif %}
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-10 flex items-center justify-center">
+    <section class="w-full relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-sm">
+      <svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+        <path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
+        <circle cx="240" cy="280" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+        <circle cx="240" cy="280" r="260" stroke="#71dc92" stroke-width="1"></circle>
+      </svg>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 rounded-full px-4 py-1.5">
+            <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim inline-block"></span>
+            <span class="font-label-md text-label-md text-inverse-on-surface tracking-widest">EST. 1998 · MUMBAI</span>
+          </div>
+
+          <h2 class="font-headline-lg text-headline-lg text-inverse-on-surface tracking-tight">
+            {% block aside_title %}Manage every pitch, session, and squad in one place.{% endblock %}
+          </h2>
+          <p class="font-body-lg text-body-lg text-surface-variant max-w-lg">
+            {% block aside_copy %}Stay connected with training calendars, memberships, tournament entries, and live club operations.{% endblock %}
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="bg-surface-container-lowest/10 rounded-lg p-3.5">
+              <p class="font-label-sm text-label-sm text-inverse-primary">01 · ARENAS</p>
+              <p class="font-body-md text-body-md text-inverse-on-surface mt-1">12 sports</p>
+            </div>
+            <div class="bg-surface-container-lowest/10 rounded-lg p-3.5">
+              <p class="font-label-sm text-label-sm text-inverse-primary">02 · STAFF</p>
+              <p class="font-body-md text-body-md text-inverse-on-surface mt-1">48 coaches</p>
+            </div>
+            <div class="bg-surface-container-lowest/10 rounded-lg p-3.5">
+              <p class="font-label-sm text-label-sm text-inverse-primary">03 · CLUB</p>
+              <p class="font-body-md text-body-md text-inverse-on-surface mt-1">2,400+ members</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="bg-surface-container-lowest text-on-surface rounded-xl p-6 md:p-8 shadow-sm space-y-5">
+            <nav class="inline-flex items-center gap-1 bg-surface-container rounded-full p-1" aria-label="Authentication mode">
+              <a class="px-4 py-2 rounded-full font-label-md text-label-md font-semibold transition-colors {% if request.resolver_match.url_name == 'login' %}bg-inverse-surface text-inverse-on-surface{% else %}text-on-surface-variant hover:text-on-surface{% endif %}" href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a>
+              <a class="px-4 py-2 rounded-full font-label-md text-label-md font-semibold transition-colors {% if request.resolver_match.url_name == 'signup' %}bg-inverse-surface text-inverse-on-surface{% else %}text-on-surface-variant hover:text-on-surface{% endif %}" href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create account</a>
+            </nav>
+
+            <div>
+              <h1 class="font-headline-md text-headline-md text-on-surface">{% block auth_heading %}{% endblock %}</h1>
+              <p class="font-body-md text-body-md text-on-surface-variant mt-1">{% block auth_sub %}{% endblock %}</p>
+            </div>
+
+            {% block auth_notice %}{% endblock %}
+
+            {% if form.non_field_errors %}
+            <div class="bg-error-container text-on-error-container rounded-lg p-3.5 text-body-md flex items-start gap-2.5" role="alert">
+              <span class="material-symbols-outlined text-lg mt-0.5">error</span>
+              <div>
+                {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+
+            <form method="post" class="space-y-4" novalidate>
+              {% csrf_token %}
+              {% block auth_extra_hidden %}{% endblock %}
+
+              {% for field in form %}
+              <div class="space-y-1.5 {% if field.errors %}stitch-field-error{% endif %}">
+                <label class="block font-label-md text-label-md text-on-surface uppercase" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <div class="relative stitch-field-wrap {% if field.field.widget.input_type == 'password' %}has-toggle{% endif %}">
+                  <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-lg pointer-events-none">
+                    {% if field.field.widget.input_type == 'password' %}lock{% elif 'email' in field.name %}mail{% else %}person{% endif %}
+                  </span>
+                  {{ field }}
+                  {% if field.field.widget.input_type == 'password' %}
+                  <button type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1" aria-label="Show password" data-toggle-password>
+                    <span class="material-symbols-outlined text-lg">visibility</span>
+                  </button>
+                  {% endif %}
+                </div>
+                {% if field.errors %}
+                <div class="text-error text-body-md font-medium">
+                  {% for error in field.errors %}
+                  <div>{{ error }}</div>
+                  {% endfor %}
+                </div>
+                {% endif %}
+                {% if field.help_text %}
+                <div class="stitch-help text-on-surface-variant text-xs leading-relaxed">{{ field.help_text|safe }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+
+              <button class="w-full bg-primary text-on-primary hover:bg-primary-container rounded-full py-3.5 font-label-md text-label-md font-semibold inline-flex items-center justify-center gap-2 active:scale-95 transition-all duration-200" type="submit">
+                <span>{% block auth_submit_label %}Continue{% endblock %}</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </form>
+
+            <p class="pt-4 border-t border-outline-variant/30 text-center font-body-md text-body-md text-on-surface-variant [&_a]:text-primary [&_a]:font-semibold hover:[&_a]:underline">
+              {% block auth_switch %}{% endblock %}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-6xl mx-auto px-4 md:px-8 pb-6 text-center font-body-md text-body-md text-on-surface-variant">
+    © 2025 SPORTS CLUB · Matchday Editorial
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = btn.parentElement.querySelector('input');
+        var icon = btn.querySelector('.material-symbols-outlined');
+        if (!input || !icon) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+    });
+  </script>
+</body>
+</html>

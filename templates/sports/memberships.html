@@ -1,0 +1,87 @@
+{% extends 'sports/base.html' %}
+{% block title %}Memberships{% endblock %}
+{% block heading %}Memberships{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <form method="get" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search plans or member records...">
+        </div>
+        <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+</div>
+
+<div class="panel">
+    <div class="panel-head"><i class="bi bi-card-checklist"></i> Membership Plans</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Duration (days)</th>
+                    <th>Fees</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in plans %}
+                <tr>
+                    <td><strong>{{ p.plan_name }}</strong></td>
+                    <td>{{ p.duration }}</td>
+                    <td>₹{{ p.fees }}</td>
+                    <td>{{ p.start_date|default:"—" }}</td>
+                    <td>{{ p.end_date|default:"—" }}</td>
+                    <td>
+                        {% if p.status == 'active' %}<span class="pill pill-green">{{ p.status }}</span>
+                        {% elif p.status == 'expired' %}<span class="pill pill-red">{{ p.status }}</span>
+                        {% else %}<span class="pill pill-grey">{{ p.status|default:"—" }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="bi bi-card-checklist"></i> No plans found.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-head"><i class="bi bi-person-vcard"></i> Member Subscriptions</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Plan</th>
+                    <th>Joining Date</th>
+                    <th>Expiry Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td><strong>{{ r.member.name }}</strong></td>
+                    <td>{{ r.membership.plan_name }}</td>
+                    <td>{{ r.joining_date }}</td>
+                    <td>{{ r.expiry_date }}</td>
+                    <td>₹{{ r.amount }}</td>
+                    <td>
+                        {% if r.status == 'active' %}<span class="pill pill-green">{{ r.status }}</span>
+                        {% elif r.status == 'expired' %}<span class="pill pill-red">{{ r.status }}</span>
+                        {% else %}<span class="pill pill-grey">{{ r.status|default:"—" }}</span>{% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="bi bi-person-vcard"></i> No subscriptions found.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

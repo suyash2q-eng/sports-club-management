@@ -1,0 +1,15 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}Create account{% endblock %}
+{% block aside_title %}Join Matchday FC and step onto the pitch.{% endblock %}
+{% block aside_copy %}Create your member account to follow training sessions, register for tournaments, and track club activity.{% endblock %}
+{% block auth_heading %}Create member account{% endblock %}
+{% block auth_sub %}Set up your Matchday FC login in seconds.{% endblock %}
+{% block auth_notice %}
+<div class="bg-surface-container-low rounded-lg px-4 py-2.5 text-body-md text-on-surface-variant flex items-start gap-2">
+    <span class="material-symbols-outlined text-primary text-lg mt-0.5">info</span>
+    <span>New accounts are member accounts. Staff access is managed by club administrators.</span>
+</div>
+{% endblock %}
+{% block auth_extra_hidden %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}{% endblock %}
+{% block auth_submit_label %}Create account{% endblock %}
+{% block auth_switch %}Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Back to sign in</a>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'registration/auth_base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block aside_title %}Welcome back to the Matchday FC club hub.{% endblock %}
+{% block aside_copy %}Sign in to view your upcoming training sessions, membership status, payments, and tournament updates.{% endblock %}
+{% block auth_heading %}Sign in{% endblock %}
+{% block auth_sub %}Access your sports club account.{% endblock %}
+{% block auth_extra_hidden %}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}{% endblock %}
+{% block auth_submit_label %}Sign in{% endblock %}
+{% block auth_switch %}New member? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>{% endblock %}

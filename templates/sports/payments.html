@@ -1,0 +1,64 @@
+{% extends 'sports/base.html' %}
+{% block title %}Payments{% endblock %}
+{% block heading %}Payments{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <form method="get" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by member, receipt or mode...">
+        </div>
+        <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+    <span class="result-count">Total: ₹{{ total }}</span>
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Receipt No</th>
+                    <th>Member</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in payments %}
+                <tr>
+                    <td><code>{{ p.receipt_no }}</code></td>
+                    <td><strong>{{ p.member.name }}</strong></td>
+                    <td>₹{{ p.amount }}</td>
+                    <td><span class="pill pill-blue">{{ p.payment_mode }}</span></td>
+                    <td>{{ p.payment_date }}</td>
+                    <td>
+                        {% if p.payment_status == 'paid' or p.payment_status == 'completed' %}<span class="pill pill-green">{{ p.payment_status }}</span>
+                        {% elif p.payment_status == 'pending' %}<span class="pill pill-orange">{{ p.payment_status }}</span>
+                        {% elif p.payment_status == 'failed' %}<span class="pill pill-red">{{ p.payment_status }}</span>
+                        {% else %}<span class="pill pill-grey">{{ p.payment_status|default:"—" }}</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if p.payment_status == 'pending' %}
+                        <form method="post" action="{% url 'payment-status' p.payment_id %}" class="d-inline-flex gap-1">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="approve" class="btn btn-sm btn-success rounded-pill px-3">Approve</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline-danger rounded-pill px-3">Reject</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="empty-state"><i class="bi bi-cash-coin"></i> No payments found.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'sports/base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+    {% if is_admin %}
+    <div class="stat-card">
+        <div class="stat-icon i-1"><i class="bi bi-people-fill"></i></div>
+        <div>
+            <div class="stat-value">{{ member_count }}</div>
+            <div class="stat-label">Members</div>
+        </div>
+    </div>
+    {% endif %}
+    <div class="stat-card">
+        <div class="stat-icon i-2"><i class="bi bi-person-badge-fill"></i></div>
+        <div>
+            <div class="stat-value">{{ coach_count }}</div>
+            <div class="stat-label">Coaches</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon i-3"><i class="bi bi-person-workspace"></i></div>
+        <div>
+            <div class="stat-value">{{ staff_count }}</div>
+            <div class="stat-label">Staff</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon i-6"><i class="bi bi-dribbble"></i></div>
+        <div>
+            <div class="stat-value">{{ sport_count }}</div>
+            <div class="stat-label">Sports</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon i-4"><i class="bi bi-calendar2-week-fill"></i></div>
+        <div>
+            <div class="stat-value">{{ session_count }}</div>
+            <div class="stat-label">Sessions</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon i-5"><i class="bi bi-award-fill"></i></div>
+        <div>
+            <div class="stat-value">{{ tournament_count }}</div>
+            <div class="stat-label">Tournaments</div>
+        </div>
+    </div>
+</div>
+
+{% if is_admin %}
+<div class="stat-card" style="margin-bottom: 26px;">
+    <div class="stat-icon i-4"><i class="bi bi-cash-stack"></i></div>
+    <div>
+        <div class="stat-value">₹{{ total_revenue }}</div>
+        <div class="stat-label">Total revenue collected</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid-2">
+    <div class="panel">
+        <div class="panel-head"><i class="bi bi-calendar-event"></i> Upcoming Training Sessions</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Sport</th>
+                        <th>Coach</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in upcoming_sessions %}
+                    <tr>
+                        <td><strong>{{ s.sport.sport_name }}</strong></td>
+                        <td>{{ s.coach.name }}</td>
+                        <td>{{ s.session_date }}</td>
+                        <td>{{ s.session_time|time:"H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state"><i class="bi bi-calendar-x"></i> No upcoming sessions.</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if is_admin %}
+    <div class="panel">
+        <div class="panel-head"><i class="bi bi-receipt"></i> Recent Payments</div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Amount</th>
+                        <th>Mode</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in recent_payments %}
+                    <tr>
+                        <td>{{ p.member.name }}</td>
+                        <td>₹{{ p.amount }}</td>
+                        <td><span class="pill pill-blue">{{ p.payment_mode }}</span></td>
+                        <td>{{ p.payment_date }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state"><i class="bi bi-cash-coin"></i> No payments recorded yet.</div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="panel">
+        <div class="panel-head"><i class="bi bi-shield-check"></i> My Membership &amp; Payments</div>
+        <div class="panel-body">
+            <p class="mb-2">Signed in as <strong>{{ request.user.username }}</strong> (Member account).</p>
+
+            {% if my_subscriptions %}
+            <div class="mb-3">
+                <div class="small text-muted text-uppercase fw-semibold mb-2">My Plans</div>
+                {% for sub in my_subscriptions %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <strong>{{ sub.membership.plan_name }}</strong>
+                        <div class="small text-muted">{{ sub.joining_date }} – {{ sub.expiry_date }}</div>
+                    </div>
+                    {% if sub.status == 'active' %}<span class="pill pill-green">₹{{ sub.amount }} · active</span>
+                    {% elif sub.status == 'pending' %}<span class="pill pill-orange">₹{{ sub.amount }} · pending</span>
+                    {% else %}<span class="pill pill-red">₹{{ sub.amount }} · {{ sub.status }}</span>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if my_payments %}
+            <div class="mb-3">
+                <div class="small text-muted text-uppercase fw-semibold mb-2">Your Receipts</div>
+                {% for p in my_payments %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <a href="{% url 'payment-receipt' p.receipt_no %}"><code>{{ p.receipt_no }}</code></a>
+                        <span class="small text-muted ms-1">· {{ p.payment_mode }} · {{ p.payment_date }}</span>
+                    </div>
+                    {% if p.payment_status == 'paid' or p.payment_status == 'completed' %}<span class="pill pill-green">₹{{ p.amount }} · paid</span>
+                    {% elif p.payment_status == 'pending' %}<span class="pill pill-orange">₹{{ p.amount }} · pending</span>
+                    {% else %}<span class="pill pill-red">₹{{ p.amount }} · {{ p.payment_status }}</span>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-3">No payments recorded for your account yet. Choose a membership plan below to activate access.</p>
+            {% endif %}
+
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-accent" href="{% url 'checkout' 'bronze' %}">Bronze · ₹10</a>
+                <a class="btn btn-accent" href="{% url 'checkout' 'silver' %}">Silver · ₹25</a>
+                <a class="btn btn-accent" href="{% url 'checkout' 'gold' %}">Gold · ₹50</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

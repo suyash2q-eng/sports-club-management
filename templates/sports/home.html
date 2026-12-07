@@ -1,0 +1,929 @@
+{% load static %}
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en"><head>
+{% include 'sports/_stitch_head.html' %}
+{% include 'sports/_theme_init.html' %}
+<title>SPORTS CLUB — Matchday Editorial</title>
+<style>
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .animate-marquee:hover {
+      animation-play-state: paused;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary selection:text-on-primary">
+<!-- 1. Floating Pill Navbar -->
+<header class="sticky top-4 z-50 w-full bg-transparent dark:bg-transparent">
+<nav class="flex flex-wrap justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 gap-3">
+<!-- Brand Pill -->
+<a class="flex items-center gap-2.5 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none rounded-full px-5 py-2.5 active:scale-95 transition-all duration-200" href="#home" aria-label="SPORTS CLUB">
+<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface dark:text-inverse-on-surface tracking-tight"><span class="hidden sm:inline">SPORTS CLUB</span><span class="sm:hidden">SC</span></span>
+</a>
+<!-- Segmented Menu Pill (Desktop) -->
+<div class="hidden md:flex items-center gap-1 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none rounded-full p-1.5">
+<a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold bg-surface-container-low hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#home">Home</a>
+<a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#sports">Sports</a>
+<a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#memberships">Memberships</a>
+<a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#coaches">Coaches</a>
+<a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#tournaments">Tournaments</a>
+{% if request.user.is_authenticated %}
+<a class="px-4 py-2 rounded-full font-label-md text-label-md text-primary font-semibold hover:bg-primary-fixed/40 transition-colors duration-200" href="{% url 'dashboard' %}">Dashboard</a>
+{% endif %}
+</div>
+<!-- Trailing Primary Actions -->
+<div class="flex items-center gap-2 max-sm:ml-auto">
+<button type="button" id="home-theme-toggle" data-theme-cycle class="w-11 h-11 shrink-0 rounded-full bg-surface-container-lowest text-on-surface hover:text-primary dark:bg-inverse-surface dark:text-inverse-on-surface dark:hover:text-inverse-primary shadow-sm dark:shadow-none inline-flex items-center justify-center transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" title="Theme: Light" aria-label="Theme: Light. Switch to Dark.">
+<span class="material-symbols-outlined text-xl" aria-hidden="true">light_mode</span>
+</button>
+{% if request.user.is_authenticated %}
+<a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="{% url 'dashboard' %}">
+        Dashboard
+      </a>
+<form method="post" action="{% url 'logout' %}" class="inline">
+{% csrf_token %}
+<button class="bg-surface-container-lowest text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" type="submit">
+          Sign out
+        </button>
+</form>
+{% else %}
+<a class="hidden sm:inline-flex bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
+        Sign in
+      </a>
+<a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary dark:bg-primary dark:text-on-primary dark:hover:bg-primary-container dark:hover:text-on-primary rounded-full px-6 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="signup">
+        Join now
+      </a>
+{% endif %}
+</div>
+</nav>
+</header>
+<main class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 pb-20 space-y-24">
+<!-- 2. Hero Section -->
+<section class="scroll-mt-28 relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden px-8 py-14 md:px-14 md:py-20" id="home">
+<!-- Subtle Green Sparkline / Vortex Graphic Accent -->
+<svg class="absolute top-0 right-0 w-2/3 h-full opacity-20 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="540" cy="240" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+<circle cx="540" cy="240" r="260" stroke="#71dc92" stroke-width="1"></circle>
+</svg>
+<div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<!-- Left Editorial Column -->
+<div class="lg:col-span-7 space-y-8">
+<div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim inline-block"></span>
+<span class="font-label-md text-label-md text-inverse-on-surface tracking-widest">EST. 1998 · MUMBAI</span>
+</div>
+<h1 class="font-display-xl-mobile text-display-xl-mobile md:font-display-xl md:text-display-xl text-inverse-on-surface tracking-tight">
+            EVERY REP IS EARNED.
+          </h1>
+<p class="font-body-lg text-body-lg text-surface-variant max-w-xl">
+            An editorial athletic sanctuary built for focused training, championship-grade courts, and a driven community of everyday competitors.
+          </p>
+<div class="flex flex-wrap items-center gap-4">
+<a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-7 py-3.5 font-label-md text-label-md font-semibold active:scale-95 transition-all duration-200" href="#memberships">
+              Explore memberships
+            </a>
+<a class="border border-outline-variant/40 dark:border-white/20 text-inverse-on-surface hover:bg-surface-container-lowest/10 dark:hover:bg-white/10 rounded-full px-7 py-3.5 font-label-md text-label-md font-semibold active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
+              {% if request.user.is_authenticated %}Open club portal{% else %}Member sign in{% endif %}
+            </a>
+</div>
+<!-- Stat Chips -->
+<div class="pt-4 flex flex-wrap items-center gap-3">
+<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary">
+              12 sports
+            </div>
+<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
+              48 coaches
+            </div>
+<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
+              2,400+ members
+            </div>
+</div>
+</div>
+<!-- Right Athlete Image Area -->
+<div class="lg:col-span-5">
+<div class="relative rounded-xl overflow-hidden bg-surface-container-highest aspect-[4/5] shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Black and white editorial workout graphic promoting a two-hour endurance training session." alt="Hellish physical training session" src="{% static 'images/hellish-training.jpeg' %}"/>
+<div class="absolute bottom-4 left-4 right-4 bg-inverse-surface/90 rounded-lg p-4 flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-inverse-primary">MATCHDAY READY</p>
+<p class="font-body-md text-body-md text-inverse-on-surface font-medium">Olympic Track &amp; Turf</p>
+</div>
+<span class="material-symbols-outlined text-inverse-primary">arrow_outward</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Marquee Ticker Strip -->
+<section aria-label="Club Highlights" class="overflow-hidden py-4 bg-surface-container-low rounded-full">
+<div class="animate-marquee items-center gap-8 font-label-md text-label-md text-on-surface tracking-widest">
+<span>FLOODLIT TURF PITCHES</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>OLYMPIC 50M POOL</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>CLAY &amp; HARD TENNIS COURTS</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>FIBA INDOOR ARENA</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>SPORTS RECOVERY LOUNGE</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>FLOODLIT TURF PITCHES</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>OLYMPIC 50M POOL</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>CLAY &amp; HARD TENNIS COURTS</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>FIBA INDOOR ARENA</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+<span>SPORTS RECOVERY LOUNGE</span>
+<span class="w-2 h-2 rounded-full bg-tertiary inline-block"></span>
+</div>
+</section>
+<!-- 4. "CHOOSE YOUR ARENA" Section -->
+<section class="scroll-mt-28 space-y-8" id="sports">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<p class="font-label-md text-label-md text-primary tracking-widest mb-2">DISCIPLINES</p>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">CHOOSE YOUR ARENA</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+          Four flagship arenas engineered to international competition standards, open daily from 5:30 AM to 11:00 PM.
+        </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Football (Mint) -->
+<a class="group bg-primary-fixed/40 rounded-xl p-5 flex flex-col justify-between gap-5 hover:bg-primary-fixed/60 transition-colors duration-200" href="#memberships">
+<div class="rounded-lg overflow-hidden aspect-[4/3] bg-surface-container-lowest">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Clean editorial photograph of a lush green FIFA-grade turf football pitch at golden hour, crisp white pitch lines, modern stadium floodlights in the background, bright airy sage and mint color palette, minimal athletic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0QHvPgE1UzSJKrulLB1A68nZALxHPYcdMQoxScYBkOCreVwXoySqFiimBXX1ok89DzSzUeZ7AqNKjXi_MBGszf8ovjRVg-TOyiUSr4WjmXJEqXZW92bNLsbVgSSk_NADyyWcy8gtvoX6L3wBsIHAuH8B84T1JjLwLcSy0EKaQ_0Wf0buLDJ3AZyNKdLVFyl4Bksai7udblDP4tcWCD9EokjkbY65uBd4A7NM3L-1TaCGA7-ESFaSzqNmH5cgQMg"/>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-primary-fixed-variant">01 · OUTDOOR TURF</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Football</h3>
+</div>
+<span class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary transition-colors duration-200">
+<span class="material-symbols-outlined">arrow_forward</span>
+</span>
+</div>
+</a>
+<!-- Tennis (Cream / Surface Container) -->
+<a class="group bg-surface-container rounded-xl p-5 flex flex-col justify-between gap-5 hover:bg-surface-container-high transition-colors duration-200" href="#memberships">
+<div class="rounded-lg overflow-hidden aspect-[4/3] bg-surface-container-lowest">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Minimalist editorial photograph of a pristine outdoor tennis court with crisp white lines, warm sunlit cream and sage tones, a classic tennis racket and fresh yellow balls resting near the net, clean architectural sports photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKwslRj_8ZJxUw3l4-F3M72Dys7-615JCG7-_LdeRu55-ECnjM8QVUzu3m_3-bQnd0Y5bBTE8-qJtzHGAH-IkCvlwF16c3MRYg0d4ninmiG7RPikm66Xg2MAzFaf_qMVvvTW56HHiGGglzS2-zrgk1BVQ2mrdZpM9lz_HmaDMByICGGnvw9RYvaO3_oUeIEIUuCms_QBPMtKJMQuDXMs8xj39cn3ziCROorUkhPWLDlVz_eaUIyIuOSPBvoCzR8w"/>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">02 · CLAY &amp; HARD</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Tennis</h3>
+</div>
+<span class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary transition-colors duration-200">
+<span class="material-symbols-outlined">arrow_forward</span>
+</span>
+</div>
+</a>
+<!-- Swimming (Sky / Secondary Fixed) -->
+<a class="group bg-secondary-fixed/60 rounded-xl p-5 flex flex-col justify-between gap-5 hover:bg-secondary-fixed transition-colors duration-200" href="#memberships">
+<div class="rounded-lg overflow-hidden aspect-[4/3] bg-surface-container-lowest">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="High-key editorial photograph of an Olympic 50-meter indoor swimming pool with crystal clear sky-blue water, lane dividers, and natural daylight streaming through tall architectural windows, serene athletic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrnu1REA1v9c22piBQdYk5LIBKrc_fEQcGavs-8IiaiuPc-Jrck9JEiOmFjF5J3jrMlhWmRLoaY2YvGdkn5MTLeEOv-ixIn_q96Fd0wzGdusN66n0Unyg16k2eGUklNXayHnB7gWLasZJngrKY1k3p0aoUnLKMZzIZVLaXp8z3tMxWqEOouDCjw6h-a9ijaUql4QO1su8Ie6VKcK4-VqTWxDTHQMMUb8zJQ3wDXLA11_0EixAtmyPGegtNnyvJaQ"/>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-secondary-container">03 · 50M OLYMPIC</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Swimming</h3>
+</div>
+<span class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary transition-colors duration-200">
+<span class="material-symbols-outlined">arrow_forward</span>
+</span>
+</div>
+</a>
+<!-- Basketball (Lavender / Tertiary Fixed) -->
+<a class="group bg-tertiary-fixed/50 rounded-xl p-5 flex flex-col justify-between gap-5 hover:bg-tertiary-fixed/80 transition-colors duration-200" href="#memberships">
+<div class="rounded-lg overflow-hidden aspect-[4/3] bg-surface-container-lowest">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" data-alt="Editorial sports photograph of a polished hardwood indoor basketball court with glass backboard, soft ambient architectural lighting, clean geometric court markings, modern premium sports club aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtD0BDbIc9WfEjGJ4zKd04W-LgnQNDJAkgaPTAwrsCF7j1XMt7kzgBsf0SZxbyTQhvTWWsfxPpGFLvBecMO1xSKcr9b4d4frrxisxYhT6P2KAUbRxtlNM5iJgrUn-mqzE4lLkW2XoNkntlRxxq87qdO83Fi2vSHrlqDV07O4PppB_tXHkXtbeV72gATMxXmuBpzp2ullAH1T6AoI3aDvEQfWXwToFDgjOOtlgpZHAhHMzs4SwRdhchpGHflDPCww"/>
+</div>
+<div class="flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-tertiary-fixed-variant">04 · FIBA HARDWOOD</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Basketball</h3>
+</div>
+<span class="w-10 h-10 rounded-full bg-surface-container-lowest flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-on-primary transition-colors duration-200">
+<span class="material-symbols-outlined">arrow_forward</span>
+</span>
+</div>
+</a>
+</div>
+</section>
+<!-- 5. Coaches & Features Section -->
+<section class="scroll-mt-28 space-y-10" id="coaches">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<p class="font-label-md text-label-md text-primary tracking-widest mb-2">TECHNICAL BENCH</p>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">MEET THE COACHES</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+          Led by Head Tactician Ego Jinpachi alongside specialist coaches across every discipline.
+        </p>
+</div>
+
+<!-- Featured Coach Spotlight: Ego Jinpachi -->
+<div class="relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-sm">
+<svg class="absolute top-0 right-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="560" cy="260" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+</svg>
+<div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+<div class="md:col-span-4 flex justify-center">
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm w-full max-w-[260px] aspect-square flex items-center justify-center overflow-hidden">
+<img src="{% if ego_coach %}{% static ego_coach.image %}{% else %}{% static 'images/ego-jinpachi.png' %}{% endif %}" alt="Ego Jinpachi — Head Coach" class="w-full h-full object-contain">
+</div>
+</div>
+<div class="md:col-span-8 space-y-4">
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
+<span class="font-label-md text-label-md text-inverse-primary tracking-widest">HEAD COACH · {% if ego_coach %}{{ ego_coach.coach.sport.sport_name|upper }}{% else %}FOOTBALL{% endif %}</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg text-inverse-on-surface">{% if ego_coach %}{{ ego_coach.coach.name }}{% else %}Ego Jinpachi{% endif %}</h3>
+<p class="font-body-lg text-body-lg text-surface-variant max-w-2xl">
+            {% if ego_coach %}{{ ego_coach.bio }}{% else %}Architect of the club's striker and high-performance training system — focused on razor-sharp decision-making, finishing under pressure, and relentless matchday execution.{% endif %}
+          </p>
+<div class="flex flex-wrap items-center gap-3 pt-2">
+<span class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary">
+              {% if ego_coach %}{{ ego_coach.coach.experience }} yrs experience{% else %}12 yrs experience{% endif %}
+            </span>
+<span class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
+              {% if ego_coach %}{{ ego_coach.lab }}{% else %}Tactical &amp; Striker Lab{% endif %}
+            </span>
+<a href="#memberships" class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-5 py-2 font-label-md text-label-md font-semibold transition-colors">
+              Train with Ego
+            </a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Clickable Ego Coaches Roster (Click any coach to pop up spotlight card) -->
+{% if ego_coaches %}
+<div class="space-y-3">
+<p class="font-label-sm text-label-sm text-on-surface-variant tracking-widest">SELECT A COACH TO VIEW PROFILE</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+{% for item in ego_coaches %}
+<button type="button"
+        data-coach-trigger
+        data-coach-name="{{ item.coach.name }}"
+        data-coach-sport="{{ item.coach.sport.sport_name|upper }}"
+        data-coach-image="{% static item.image %}"
+        data-coach-bio="{{ item.bio }}"
+        data-coach-exp="{{ item.coach.experience }} yrs experience"
+        data-coach-lab="{{ item.lab }}"
+        class="text-left bg-surface-container-lowest hover:bg-primary-fixed/30 rounded-xl p-4 border border-outline-variant/40 hover:border-primary shadow-sm flex items-center gap-3.5 transition-all active:scale-95 cursor-pointer group">
+<div class="bg-surface-container-low rounded-lg p-1.5 w-14 h-14 shrink-0 flex items-center justify-center overflow-hidden border border-outline-variant/30">
+<img src="{% static item.image %}" alt="{{ item.coach.name }}" class="w-full h-full object-contain">
+</div>
+<div class="min-w-0 flex-1">
+<div class="font-body-lg text-body-lg font-semibold text-on-surface group-hover:text-primary truncate">{{ item.coach.name }}</div>
+<div class="font-body-md text-body-md text-on-surface-variant">{{ item.coach.sport.sport_name }} · {{ item.coach.experience }} yrs</div>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-lg shrink-0">open_in_new</span>
+</button>
+{% endfor %}
+</div>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- [01] -->
+<div class="bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-6">
+<span class="font-figure-lg text-figure-lg text-tertiary">[01]</span>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Pro coaching</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Train alongside former national athletes and certified performance specialists with personalized video and biometric feedback.
+            </p>
+</div>
+</div>
+<!-- [02] -->
+<div class="bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-6">
+<span class="font-figure-lg text-figure-lg text-tertiary">[02]</span>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">World-class facilities</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              From FIFA-certified turf and temperature-controlled pools to cryotherapy and recovery suites, every detail is built for longevity.
+            </p>
+</div>
+</div>
+<!-- [03] -->
+<div class="bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-6">
+<span class="font-figure-lg text-figure-lg text-tertiary">[03]</span>
+<div class="space-y-2">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Community</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Weekly social ladders, seasonal club leagues, and post-matchday gatherings that turn training partners into lifelong teammates.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 6. "MEMBERSHIPS" Section -->
+<section class="scroll-mt-28 space-y-8" id="memberships">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<p class="font-label-md text-label-md text-primary tracking-widest mb-2">ACCESS TIERS</p>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">MEMBERSHIPS</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+          Flexible monthly plans with zero lock-in contracts. Upgrade, pause, or add coaching credits anytime.
+        </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+<!-- Bronze -->
+<div class="bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-8">
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Bronze</span>
+<span class="font-label-sm text-label-sm bg-surface-container px-3 py-1 rounded-full text-on-surface-variant">OFF-PEAK</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-figure-lg text-figure-lg text-on-surface">₹10</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ month</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Ideal for morning runners, swimmers, and weekday court players.</p>
+<ul class="space-y-3 pt-4 border-t border-outline-variant/30 font-body-md text-body-md text-on-surface">
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-lg">check_circle</span>Off-peak access (5:30 AM – 4:00 PM)</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-lg">check_circle</span>Olympic pool &amp; track access</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-lg">check_circle</span>2 guest passes per month</li>
+</ul>
+</div>
+<a class="w-full text-center bg-surface-container-high text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full py-3.5 font-label-md text-label-md font-semibold transition-colors duration-200" href="{% url 'checkout' 'bronze' %}">
+            Select Bronze
+          </a>
+</div>
+<!-- Gold (Highlighted in Green #2E9E5B / bg-primary with "Most popular" chip) -->
+<div class="bg-primary text-on-primary rounded-xl p-8 shadow-sm flex flex-col justify-between gap-8">
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-primary">Gold</span>
+<span class="font-label-sm text-label-sm bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full font-semibold">Most popular</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-figure-lg text-figure-lg text-on-primary">₹50</span>
+<span class="font-body-md text-body-md text-on-primary-container">/ month</span>
+</div>
+<p class="font-body-md text-body-md text-on-primary-container">Complete all-access pass with priority court bookings and recovery lounge.</p>
+<ul class="space-y-3 pt-4 border-t border-on-primary/20 font-body-md text-body-md text-on-primary">
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary-fixed text-lg">check_circle</span>Unlimited 24/7 all-arena access</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary-fixed text-lg">check_circle</span>4 pro coaching sessions / month</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary-fixed text-lg">check_circle</span>Cryotherapy &amp; recovery suite</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary-fixed text-lg">check_circle</span>Priority tournament entry</li>
+</ul>
+</div>
+<a class="w-full text-center bg-surface-container-lowest text-on-surface hover:bg-primary-fixed hover:text-on-primary-fixed rounded-full py-3.5 font-label-md text-label-md font-semibold transition-colors duration-200" href="{% url 'checkout' 'gold' %}">
+            Select Gold
+          </a>
+</div>
+<!-- Silver -->
+<div class="bg-surface-container-lowest rounded-xl p-8 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-8">
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface">Silver</span>
+<span class="font-label-sm text-label-sm bg-secondary-fixed px-3 py-1 rounded-full text-on-secondary-container">ALL-DAY</span>
+</div>
+<div class="flex items-baseline gap-1">
+<span class="font-figure-lg text-figure-lg text-on-surface">₹25</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ month</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Full-day access to all 12 sports, group conditioning, and weekend leagues.</p>
+<ul class="space-y-3 pt-4 border-t border-outline-variant/30 font-body-md text-body-md text-on-surface">
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-lg">check_circle</span>All-day access (5:30 AM – 11:00 PM)</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-lg">check_circle</span>Unlimited group conditioning</li>
+<li class="flex items-center gap-2.5"><span class="material-symbols-outlined text-primary text-lg">check_circle</span>4 guest passes per month</li>
+</ul>
+</div>
+<a class="w-full text-center bg-surface-container-high text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full py-3.5 font-label-md text-label-md font-semibold transition-colors duration-200" href="{% url 'checkout' 'silver' %}">
+            Select Silver
+          </a>
+</div>
+</div>
+</section>
+<!-- 7. "UPCOMING TOURNAMENTS" Section -->
+<section class="scroll-mt-28 space-y-8" id="tournaments">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<p class="font-label-md text-label-md text-primary tracking-widest mb-2">SEASON CALENDAR</p>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">UPCOMING TOURNAMENTS</h2>
+</div>
+<button type="button" id="toggle-schedule-btn" class="inline-flex items-center gap-2 font-label-md text-label-md text-on-surface hover:text-primary transition-colors">
+          <span id="toggle-schedule-label">View full schedule</span> <span class="material-symbols-outlined text-base" id="toggle-schedule-icon">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Tournament 1 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-6">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">18 MAY 2025</span>
+<span class="bg-primary-fixed/60 text-on-primary-fixed-variant font-label-sm text-label-sm px-3 py-1 rounded-full">Football</span>
+</div>
+<div class="space-y-1.5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Mumbai 7s Floodlit Cup</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-primary">location_on</span>
+              North Turf Arena · Pitch A &amp; B
+            </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold hover:underline" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}#login{% endif %}" {% if not request.user.is_authenticated %}data-open-tab="login"{% endif %}>
+            Register squad <span class="material-symbols-outlined text-base">arrow_outward</span>
+</a>
+</article>
+<!-- Tournament 2 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-6">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">02 JUN 2025</span>
+<span class="bg-secondary-fixed text-on-secondary-container font-label-sm text-label-sm px-3 py-1 rounded-full">Tennis</span>
+</div>
+<div class="space-y-1.5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Monsoon Clay Open</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-secondary">location_on</span>
+              Center Court · Clay Pavilion
+            </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold hover:underline" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}#login{% endif %}" {% if not request.user.is_authenticated %}data-open-tab="login"{% endif %}>
+            Enter singles <span class="material-symbols-outlined text-base">arrow_outward</span>
+</a>
+</article>
+<!-- Tournament 3 -->
+<article class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/40 shadow-sm flex flex-col justify-between gap-6">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">14 JUN 2025</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm px-3 py-1 rounded-full">Basketball</span>
+</div>
+<div class="space-y-1.5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">3x3 Hardwood Classic</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-base text-tertiary">location_on</span>
+              Indoor FIBA Arena · Court 1
+            </p>
+</div>
+<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-primary font-semibold hover:underline" href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}#login{% endif %}" {% if not request.user.is_authenticated %}data-open-tab="login"{% endif %}>
+            Join waitlist <span class="material-symbols-outlined text-base">arrow_outward</span>
+</a>
+</article>
+</div>
+{% if tournaments %}
+<div id="full-schedule" class="hidden bg-surface-container-lowest rounded-xl border border-outline-variant/40 shadow-sm p-6 space-y-4">
+<div class="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Club Season Fixtures</h3>
+<span class="font-label-sm text-label-sm text-primary">{{ tournaments|length }} SCHEDULED</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+{% for t in tournaments %}
+<div class="bg-surface-container-low rounded-lg p-4 space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">{{ t.start_date|date:"d M Y"|upper }}</span>
+<span class="bg-primary-fixed/60 text-on-primary-fixed-variant font-label-sm text-label-sm px-2.5 py-0.5 rounded-full">{{ t.sport.sport_name }}</span>
+</div>
+<p class="font-body-lg text-body-lg font-semibold text-on-surface">{{ t.tournament_name }}</p>
+<p class="font-body-md text-body-md text-on-surface-variant">{{ t.venue }}</p>
+</div>
+{% endfor %}
+</div>
+</div>
+{% endif %}
+</section>
+<!-- 8. Member Portal / Login on Homepage -->
+<section class="scroll-mt-28 space-y-8" id="login">
+<div class="relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-12">
+<svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M80 540C220 400 300 260 470 210C630 160 710 70 810 30" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="220" cy="300" r="170" stroke="#71dc92" stroke-width="1.5"></circle>
+</svg>
+<div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<!-- Left Editorial Access Info -->
+<div class="lg:col-span-6 space-y-6">
+<div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
+<span class="font-label-md text-label-md text-inverse-on-surface tracking-widest">CLUBHOUSE ACCESS</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-inverse-on-surface">
+              SIGN IN TO YOUR CLUB DASHBOARD.
+            </h2>
+<p class="font-body-lg text-body-lg text-surface-variant max-w-lg">
+              Access your separate operations dashboard for training sessions, attendance logs, payments, and tournament entries.
+            </p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-lg p-4 space-y-1">
+<p class="font-label-sm text-label-sm text-inverse-primary">MEMBERS</p>
+<p class="font-body-md text-body-md text-inverse-on-surface">Sessions, schedule &amp; tournament status</p>
+</div>
+<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-lg p-4 space-y-1">
+<p class="font-label-sm text-label-sm text-inverse-primary">STAFF &amp; COACHES</p>
+<p class="font-body-md text-body-md text-inverse-on-surface">Full club operations at /dashboard/</p>
+</div>
+</div>
+</div>
+<!-- Right Login / Signup Card -->
+<div class="lg:col-span-6">
+<div class="bg-surface-container-lowest text-on-surface rounded-xl p-6 md:p-8 shadow-sm space-y-6">
+{% if request.user.is_authenticated %}
+<div class="space-y-4">
+<div class="inline-flex items-center gap-2 bg-primary-fixed/60 text-on-primary-fixed-variant px-3 py-1 rounded-full font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-base">verified_user</span>
+                    ACTIVE SESSION
+                  </div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Welcome back, {{ request.user.username }}.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    You are signed in and ready to open the separated club management dashboard.
+                  </p>
+<div class="flex flex-wrap items-center gap-3 pt-2">
+<a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-6 py-3 font-label-md text-label-md font-semibold inline-flex items-center gap-2 transition-colors" href="{% url 'dashboard' %}">
+                      Go to Dashboard <span class="material-symbols-outlined text-base">arrow_forward</span>
+</a>
+<form method="post" action="{% url 'logout' %}" class="inline">
+{% csrf_token %}
+<button class="bg-surface-container-high text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full px-6 py-3 font-label-md text-label-md font-semibold transition-colors" type="submit">
+                        Sign out
+                      </button>
+</form>
+</div>
+</div>
+{% else %}
+<div class="flex items-center justify-between flex-wrap gap-3">
+<div class="inline-flex items-center gap-1 bg-surface-container rounded-full p-1">
+<button type="button" data-auth-btn="login" class="px-4 py-2 rounded-full font-label-md text-label-md font-semibold bg-inverse-surface text-inverse-on-surface transition-colors">
+                      Sign in
+                    </button>
+<button type="button" data-auth-btn="signup" class="px-4 py-2 rounded-full font-label-md text-label-md font-semibold text-on-surface-variant hover:text-on-surface transition-colors">
+                      Create account
+                    </button>
+</div>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="{% url 'login' %}">Full page view</a>
+</div>
+<!-- Sign In Form -->
+<form method="post" action="{% url 'login' %}" class="space-y-4" data-auth-panel="login">
+{% csrf_token %}
+<input type="hidden" name="next" value="{% url 'dashboard' %}"/>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="home-login-username">USERNAME</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">person</span>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/60 pl-11 pr-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="home-login-username" name="username" placeholder="Enter your username" required="" type="text" autocomplete="username"/>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="home-login-password">PASSWORD</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">lock</span>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/60 pl-11 pr-11 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="home-login-password" name="password" placeholder="Enter your password" required="" type="password" autocomplete="current-password"/>
+<button type="button" data-toggle-pass class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1" aria-label="Show password">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</button>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary hover:bg-primary-container rounded-full py-3.5 font-label-md text-label-md font-semibold inline-flex items-center justify-center gap-2 active:scale-95 transition-all duration-200" type="submit">
+                    Sign in to Dashboard <span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</form>
+<!-- Create Account Form -->
+<form method="post" action="{% url 'signup' %}" class="space-y-4 hidden" data-auth-panel="signup">
+{% csrf_token %}
+<div class="bg-surface-container-low rounded-lg px-4 py-2.5 text-body-md text-on-surface-variant flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-lg mt-0.5">info</span>
+<span>New accounts are member accounts. Staff access is managed by club administrators.</span>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="home-signup-username">USERNAME</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">person</span>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/60 pl-11 pr-4 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="home-signup-username" name="username" placeholder="Choose a username" required="" type="text" autocomplete="username"/>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="home-signup-password1">PASSWORD</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">lock</span>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/60 pl-11 pr-10 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="home-signup-password1" name="password1" placeholder="Create password" required="" type="password" autocomplete="new-password"/>
+<button type="button" data-toggle-pass class="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1" aria-label="Show password">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</button>
+</div>
+</div>
+<div class="space-y-1.5">
+<label class="block font-label-md text-label-md text-on-surface" for="home-signup-password2">CONFIRM</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline text-lg">verified_user</span>
+<input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/60 pl-11 pr-10 py-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="home-signup-password2" name="password2" placeholder="Repeat password" required="" type="password" autocomplete="new-password"/>
+<button type="button" data-toggle-pass class="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface p-1" aria-label="Show password">
+<span class="material-symbols-outlined text-lg">visibility</span>
+</button>
+</div>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary hover:bg-primary-container rounded-full py-3.5 font-label-md text-label-md font-semibold inline-flex items-center justify-center gap-2 active:scale-95 transition-all duration-200" type="submit">
+                    Create member account <span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+</form>
+{% endif %}
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 9. Footer -->
+<footer class="w-full max-w-7xl mx-auto px-4 md:px-8 pb-8">
+<div class="bg-inverse-surface dark:bg-surface-container-highest rounded-xl w-full px-6 md:px-12 py-12 space-y-12">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+<!-- Newsletter -->
+<div class="lg:col-span-5 space-y-4">
+<p class="font-label-md text-label-md text-inverse-primary dark:text-primary tracking-widest">MATCHDAY DISPATCH</p>
+<h3 class="font-headline-md text-headline-md text-inverse-on-surface dark:text-on-surface">Weekly training notes &amp; tournament drops.</h3>
+<form class="flex items-center gap-2 max-w-md pt-2" onsubmit="event.preventDefault();">
+<input class="w-full rounded-full bg-surface-container-lowest/10 dark:bg-white/10 border border-outline-variant/30 dark:border-white/20 px-5 py-3 font-body-md text-body-md text-inverse-on-surface placeholder:text-surface-variant focus:outline-none focus:border-inverse-primary" placeholder="you@domain.com" type="email"/>
+<button class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-6 py-3 font-label-md text-label-md font-semibold shrink-0 active:scale-95 transition-all duration-200" type="submit">
+              Subscribe
+            </button>
+</form>
+</div>
+<!-- Link Columns -->
+<div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+<div class="space-y-3">
+<p class="font-label-md text-label-md text-inverse-on-surface dark:text-on-surface font-semibold">Club</p>
+<ul class="space-y-2 font-body-md text-body-md">
+<li><a class="text-inverse-on-surface dark:text-on-surface font-semibold hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="#home">Home</a></li>
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="#sports">Sports</a></li>
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="#memberships">Memberships</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<p class="font-label-md text-label-md text-inverse-on-surface dark:text-on-surface font-semibold">Community</p>
+<ul class="space-y-2 font-body-md text-body-md">
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="#coaches">Coaches</a></li>
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="#tournaments">Tournaments</a></li>
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="{% url 'dashboard' %}">Dashboard</a></li>
+</ul>
+</div>
+<div class="space-y-3">
+<p class="font-label-md text-label-md text-inverse-on-surface dark:text-on-surface font-semibold">Access</p>
+<ul class="space-y-2 font-body-md text-body-md">
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="{% url 'login' %}">Sign in</a></li>
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="{% url 'signup' %}">Create account</a></li>
+<li><a class="text-surface-variant dark:text-on-surface-variant hover:text-inverse-primary dark:hover:text-primary transition-colors duration-200" href="/admin/">Admin login</a></li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Oversized Wordmark -->
+<div class="pt-6 border-t border-outline-variant/20 dark:border-white/10">
+<p class="font-display-xl-mobile text-display-xl-mobile md:font-display-xl md:text-display-xl font-bold text-inverse-on-surface dark:text-on-surface tracking-tight select-none">
+          SPORTS CLUB
+        </p>
+</div>
+<!-- Bottom Bar -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-body-md text-body-md text-surface-variant">
+<p>© 2025 SPORTS CLUB. All rights reserved.</p>
+<div class="flex items-center gap-4">
+<a aria-label="Instagram" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
+<span class="material-symbols-outlined text-lg">photo_camera</span>
+</a>
+<a aria-label="YouTube" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
+<span class="material-symbols-outlined text-lg">play_circle</span>
+</a>
+<a aria-label="Share" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
+<span class="material-symbols-outlined text-lg">share</span>
+</a>
+</div>
+</div>
+</div>
+</footer>
+<!-- Coach Spotlight Popup Modal -->
+<div id="coach-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-coach-name">
+<div class="relative w-full max-w-4xl bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-2xl">
+<svg class="absolute top-0 right-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="560" cy="260" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+</svg>
+<button type="button" id="coach-modal-close" aria-label="Close coach profile" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 hover:bg-surface-container-lowest/20 dark:hover:bg-white/20 text-inverse-on-surface flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined">close</span>
+</button>
+<div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+<div class="md:col-span-4 flex justify-center">
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm w-full max-w-[260px] aspect-square flex items-center justify-center overflow-hidden">
+<img id="modal-coach-img" src="" alt="" class="w-full h-full object-contain">
+</div>
+</div>
+<div class="md:col-span-8 space-y-4">
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
+<span id="modal-coach-sport" class="font-label-md text-label-md text-inverse-primary tracking-widest">HEAD COACH</span>
+</div>
+<h3 id="modal-coach-name" class="font-headline-lg text-headline-lg text-inverse-on-surface"></h3>
+<p id="modal-coach-bio" class="font-body-lg text-body-lg text-surface-variant max-w-2xl"></p>
+<div class="flex flex-wrap items-center gap-3 pt-2">
+<span id="modal-coach-exp" class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary"></span>
+<span id="modal-coach-lab" class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface"></span>
+<a href="#memberships" id="modal-coach-cta" class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-5 py-2 font-label-md text-label-md font-semibold transition-colors">
+            Train with Ego
+          </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    function activateTab(tab) {
+      document.querySelectorAll('[data-auth-btn]').forEach(function (btn) {
+        var active = btn.getAttribute('data-auth-btn') === tab;
+        btn.classList.toggle('bg-inverse-surface', active);
+        btn.classList.toggle('text-inverse-on-surface', active);
+        btn.classList.toggle('text-on-surface-variant', !active);
+      });
+      document.querySelectorAll('[data-auth-panel]').forEach(function (panel) {
+        panel.classList.toggle('hidden', panel.getAttribute('data-auth-panel') !== tab);
+      });
+    }
+
+    document.querySelectorAll('[data-auth-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activateTab(btn.getAttribute('data-auth-btn'));
+      });
+    });
+
+    document.querySelectorAll('[data-open-tab]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        activateTab(link.getAttribute('data-open-tab'));
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var input = btn.parentElement.querySelector('input');
+        var icon = btn.querySelector('.material-symbols-outlined');
+        if (!input || !icon) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      });
+    });
+
+    var navLinks = document.querySelectorAll('[data-nav-link]');
+    function setActiveNav(hash) {
+      navLinks.forEach(function (link) {
+        var active = link.getAttribute('href') === hash;
+        link.classList.toggle('text-on-surface', active);
+        link.classList.toggle('font-semibold', active);
+        link.classList.toggle('bg-surface-container-low', active);
+        link.classList.toggle('text-on-surface-variant', !active);
+      });
+    }
+    navLinks.forEach(function (link) {
+      link.addEventListener('click', function () {
+        setActiveNav(link.getAttribute('href'));
+      });
+    });
+
+    var schedBtn = document.getElementById('toggle-schedule-btn');
+    var schedBox = document.getElementById('full-schedule');
+    var schedLabel = document.getElementById('toggle-schedule-label');
+    if (schedBtn && schedBox) {
+      schedBtn.addEventListener('click', function () {
+        var isHidden = schedBox.classList.toggle('hidden');
+        schedLabel.textContent = isHidden ? 'View full schedule' : 'Hide full schedule';
+      });
+    }
+
+    var coachModal = document.getElementById('coach-modal');
+    var modalImg = document.getElementById('modal-coach-img');
+    var modalSport = document.getElementById('modal-coach-sport');
+    var modalName = document.getElementById('modal-coach-name');
+    var modalBio = document.getElementById('modal-coach-bio');
+    var modalExp = document.getElementById('modal-coach-exp');
+    var modalLab = document.getElementById('modal-coach-lab');
+    var closeBtn = document.getElementById('coach-modal-close');
+    var modalCta = document.getElementById('modal-coach-cta');
+
+    function closeCoachModal() {
+      if (!coachModal) return;
+      coachModal.classList.add('hidden');
+      coachModal.classList.remove('flex');
+    }
+
+    document.querySelectorAll('[data-coach-trigger]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!coachModal) return;
+        modalImg.src = btn.getAttribute('data-coach-image');
+        modalImg.alt = btn.getAttribute('data-coach-name');
+        modalSport.textContent = 'HEAD COACH · ' + btn.getAttribute('data-coach-sport');
+        modalName.textContent = btn.getAttribute('data-coach-name');
+        modalBio.textContent = btn.getAttribute('data-coach-bio');
+        modalExp.textContent = btn.getAttribute('data-coach-exp');
+        modalLab.textContent = btn.getAttribute('data-coach-lab');
+        coachModal.classList.remove('hidden');
+        coachModal.classList.add('flex');
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeCoachModal);
+    if (modalCta) modalCta.addEventListener('click', closeCoachModal);
+    if (coachModal) {
+      coachModal.addEventListener('click', function (e) {
+        if (e.target === coachModal) closeCoachModal();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeCoachModal();
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var key = 'matchday-theme';
+    var modes = ['light', 'dark', 'system'];
+    var meta = {
+      light: { icon: 'light_mode', label: 'Light' },
+      dark: { icon: 'dark_mode', label: 'Dark' },
+      system: { icon: 'brightness_auto', label: 'System' }
+    };
+    var button = document.getElementById('home-theme-toggle');
+    var icon = button ? button.querySelector('.material-symbols-outlined') : null;
+    var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function readMode() {
+      try {
+        var stored = localStorage.getItem(key);
+        return modes.indexOf(stored) !== -1 ? stored : 'light';
+      } catch (e) {
+        return 'light';
+      }
+    }
+
+    function resolveTheme(mode) {
+      return mode === 'dark' || (mode === 'system' && media && media.matches) ? 'dark' : 'light';
+    }
+
+    function applyTheme(mode, persist) {
+      var resolved = resolveTheme(mode);
+      root.setAttribute('data-theme', resolved);
+      root.setAttribute('data-bs-theme', resolved);
+      root.classList.toggle('dark', resolved === 'dark');
+      if (persist) {
+        try {
+          localStorage.setItem(key, mode);
+        } catch (e) {}
+      }
+      if (button) {
+        var next = modes[(modes.indexOf(mode) + 1) % modes.length];
+        button.title = 'Theme: ' + meta[mode].label;
+        button.setAttribute('aria-label', 'Theme: ' + meta[mode].label + '. Switch to ' + meta[next].label + '.');
+      }
+      if (icon) {
+        icon.textContent = meta[mode].icon;
+      }
+    }
+
+    applyTheme(readMode(), false);
+
+    if (button) {
+      button.addEventListener('click', function () {
+        var mode = readMode();
+        applyTheme(modes[(modes.indexOf(mode) + 1) % modes.length], true);
+      });
+    }
+
+    if (media) {
+      var onMediaChange = function () {
+        if (readMode() === 'system') {
+          applyTheme('system', false);
+        }
+      };
+      if (media.addEventListener) {
+        media.addEventListener('change', onMediaChange);
+      } else if (media.addListener) {
+        media.addListener(onMediaChange);
+      }
+    }
+
+    window.addEventListener('storage', function (event) {
+      if (event.key === key) {
+        applyTheme(readMode(), false);
+      }
+    });
+
+    window.addEventListener('pageshow', function () {
+      applyTheme(readMode(), false);
+    });
+  })();
+</script>
+</body></html>

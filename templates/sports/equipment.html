@@ -1,0 +1,51 @@
+{% extends 'sports/base.html' %}
+{% block title %}Equipment{% endblock %}
+{% block heading %}Equipment{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <form method="get" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by equipment or sport...">
+        </div>
+        <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+    <span class="result-count">{{ equipment|length }} item{{ equipment|length|pluralize }}</span>
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Equipment</th>
+                    <th>Sport</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Condition</th>
+                    <th>Purchased</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in equipment %}
+                <tr>
+                    <td><strong>{{ e.equipment_name }}</strong></td>
+                    <td><span class="pill pill-orange">{{ e.sport.sport_name }}</span></td>
+                    <td>{{ e.quantity }}</td>
+                    <td>₹{{ e.price }}</td>
+                    <td>
+                        {% if e.equipment_condition == 'new' or e.equipment_condition == 'good' %}<span class="pill pill-green">{{ e.equipment_condition }}</span>
+                        {% elif e.equipment_condition == 'damaged' %}<span class="pill pill-red">{{ e.equipment_condition }}</span>
+                        {% else %}<span class="pill pill-grey">{{ e.equipment_condition|default:"—" }}</span>{% endif %}
+                    </td>
+                    <td>{{ e.purchase_date|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="bi bi-tools"></i> No equipment found.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

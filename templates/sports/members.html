@@ -1,0 +1,54 @@
+{% extends 'sports/base.html' %}
+{% block title %}Members{% endblock %}
+{% block heading %}Members{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <form method="get" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by name, email or phone...">
+        </div>
+        <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+    <span class="result-count">{{ members|length }} member{{ members|length|pluralize }}</span>
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in members %}
+                <tr>
+                    <td>
+                        <span class="avatar">{{ m.name|first|upper }}</span>
+                        <strong>{{ m.name }}</strong>
+                    </td>
+                    <td>{{ m.age }}</td>
+                    <td><span class="pill pill-grey">{{ m.gender }}</span></td>
+                    <td>{{ m.phone }}</td>
+                    <td>{{ m.email|default:"—" }}</td>
+                    <td>{{ m.address }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="empty-state"><i class="bi bi-people"></i> No members found.</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'sports/base.html' %}
+{% block title %}Facilities{% endblock %}
+{% block heading %}Facilities{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <form method="get" class="search-form">
+        <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search by facility or location...">
+        </div>
+        <button class="btn btn-accent" type="submit">Search</button>
+    </form>
+    <span class="result-count">{{ facilities|length }} facilit{{ facilities|length|pluralize:"y,ies" }}</span>
+</div>
+
+<div class="panel">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Facility</th>
+                    <th>Sport</th>
+                    <th>Location</th>
+                    <th>Capacity</th>
+                    <th>Opening</th>
+                    <th>Closing</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in facilities %}
+                <tr>
+                    <td><strong>{{ f.facility_name }}</strong></td>
+                    <td><span class="pill pill-orange">{{ f.sport.sport_name }}</span></td>
+                    <td>{{ f.location }}</td>
+                    <td>{{ f.capacity }}</td>
+                    <td>{{ f.opening_time|time:"H:i" }}</td>
+                    <td>{{ f.closing_time|time:"H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6"><div class="empty-state"><i class="bi bi-building"></i> No facilities found.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

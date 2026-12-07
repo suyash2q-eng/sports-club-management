@@ -1,0 +1,246 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+{% include 'sports/_stitch_head.html' %}
+<title>{{ plan.name }} Checkout · SPORTS CLUB</title>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col">
+  <header class="sticky top-4 z-50 w-full bg-transparent">
+    <nav class="flex justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 gap-3">
+      <a class="flex items-center gap-2.5 bg-surface-container-lowest shadow-sm rounded-full px-5 py-2.5 active:scale-95 transition-all duration-200" href="{% url 'home' %}">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">SPORTS CLUB</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a class="bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-5 py-2.5 font-label-md text-label-md font-semibold shadow-sm inline-flex items-center gap-1.5 transition-colors" href="{% url 'home' %}#memberships">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          Plans
+        </a>
+        <a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary rounded-full px-5 py-2.5 font-label-md text-label-md font-semibold shadow-sm transition-colors" href="{% url 'dashboard' %}">
+          Dashboard
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-10 space-y-6">
+    <!-- Plan Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="font-label-md text-label-md text-primary tracking-widest">MEMBERSHIP CHECKOUT</p>
+        <h1 class="font-headline-lg text-headline-lg text-on-surface">SCAN &amp; ACTIVATE</h1>
+      </div>
+      <div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-full p-1.5 shadow-sm border border-outline-variant/40">
+        {% for item in all_plans %}
+        <a class="px-4 py-2 rounded-full font-label-md text-label-md font-semibold transition-colors {% if item.slug == plan.slug %}bg-primary text-on-primary{% else %}text-on-surface-variant hover:text-on-surface{% endif %}" href="{% url 'checkout' item.slug %}">
+          {{ item.name }} · ₹{{ item.display_price }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <section class="relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-sm">
+      <svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+        <path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
+        <circle cx="240" cy="280" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+      </svg>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Plan Summary -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 rounded-full px-4 py-1.5">
+            <span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
+            <span class="font-label-md text-label-md text-inverse-on-surface tracking-widest">{{ plan.badge|upper }}</span>
+          </div>
+
+          <div>
+            <h2 class="font-headline-lg text-headline-lg text-inverse-on-surface">{{ plan.name }}</h2>
+            <div class="flex items-baseline gap-1.5 mt-2">
+              <span class="font-display-xl-mobile text-display-xl-mobile text-inverse-primary">₹{{ plan.display_price }}</span>
+              <span class="font-body-md text-body-md text-surface-variant">/ {{ plan.duration }} days</span>
+            </div>
+            <p class="font-body-md text-body-md text-surface-variant mt-3">{{ plan.summary }}</p>
+          </div>
+
+          <ul class="space-y-3 pt-4 border-t border-outline-variant/20 font-body-md text-body-md text-inverse-on-surface">
+            {% for perk in plan.perks %}
+            <li class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-inverse-primary text-lg">check_circle</span>
+              <span>{{ perk }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+
+          <div class="bg-surface-container-lowest/10 rounded-lg p-4 space-y-1">
+            <p class="font-label-sm text-label-sm text-inverse-primary">PAYING TO</p>
+            <p class="font-body-md text-body-md text-inverse-on-surface font-medium">{{ upi_payee_name }} · {{ upi_id }}</p>
+          </div>
+        </div>
+
+        <!-- Right Checkout Form -->
+        <div class="lg:col-span-7">
+          <form method="post" class="bg-surface-container-lowest text-on-surface rounded-xl p-6 md:p-8 shadow-sm space-y-6">
+            {% csrf_token %}
+
+            <div>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface">Member &amp; UPI Verification</h3>
+              <p class="font-body-md text-body-md text-on-surface-variant mt-1">Scan the QR below, pay ₹{{ plan.display_price }}, and submit your UTR number for verification.</p>
+            </div>
+
+            {% if errors %}
+            <div class="bg-error-container text-on-error-container rounded-lg p-4 text-body-md space-y-1" role="alert">
+              {% for err in errors %}
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-base">error</span>
+                <span>{{ err }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-1.5 sm:col-span-2">
+                <label class="block font-label-md text-label-md text-on-surface" for="id_name">FULL NAME</label>
+                <input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/70 px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="id_name" name="name" value="{{ form_data.name }}" maxlength="50" required type="text" placeholder="Your full name">
+              </div>
+
+              <div class="space-y-1.5">
+                <label class="block font-label-md text-label-md text-on-surface" for="id_phone">PHONE NUMBER</label>
+                <input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/70 px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="id_phone" name="phone" value="{{ form_data.phone }}" maxlength="15" required type="tel" placeholder="9876543210">
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="space-y-1.5">
+                  <label class="block font-label-md text-label-md text-on-surface" for="id_age">AGE</label>
+                  <input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/70 px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="id_age" name="age" value="{{ form_data.age }}" min="5" max="110" required type="number">
+                </div>
+                <div class="space-y-1.5">
+                  <label class="block font-label-md text-label-md text-on-surface" for="id_gender">GENDER</label>
+                  <select class="w-full rounded-xl bg-surface-container-low border border-outline-variant/70 px-3 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="id_gender" name="gender">
+                    <option value="Male" {% if form_data.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if form_data.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if form_data.gender == 'Other' %}selected{% endif %}>Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-1.5 sm:col-span-2">
+                <label class="block font-label-md text-label-md text-on-surface" for="id_address">ADDRESS</label>
+                <input class="w-full rounded-xl bg-surface-container-low border border-outline-variant/70 px-4 py-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="id_address" name="address" value="{{ form_data.address }}" maxlength="100" required type="text" placeholder="City, locality">
+              </div>
+            </div>
+
+            <!-- Payment Mode Selector -->
+            <div class="space-y-2.5 pt-2 border-t border-outline-variant/30">
+              <p class="font-label-md text-label-md text-on-surface">PAYMENT METHOD</p>
+              <div class="grid grid-cols-2 gap-2.5">
+                {% for mode in payment_modes %}
+                <label class="cursor-pointer">
+                  <input class="peer sr-only" type="radio" name="payment_mode" value="{{ mode }}" {% if form_data.payment_mode == mode %}checked{% endif %} data-pay-mode="{{ mode }}">
+                  <div class="rounded-xl border border-outline-variant/60 bg-surface-container-low px-4 py-3 text-center font-label-md text-label-md font-semibold text-on-surface-variant peer-checked:border-primary peer-checked:bg-primary-fixed/50 peer-checked:text-on-primary-fixed transition-all">
+                    {% if mode == 'UPI' %}UPI QR (Instant){% else %}Cash at Desk{% endif %}
+                  </div>
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- UPI QR Panel -->
+            <div class="bg-surface-container-low rounded-xl p-5 space-y-4 border border-outline-variant/50" id="upi-box">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                <div class="sm:col-span-5 flex justify-center">
+                  <div class="bg-white rounded-xl p-2 border border-outline-variant/50 shadow-sm max-w-[200px]">
+                    <img src="{% static 'images/upi-qr.jpg' %}" alt="UPI QR for {{ upi_payee_name }} ({{ upi_id }})" class="w-full h-auto rounded-lg">
+                  </div>
+                </div>
+                <div class="sm:col-span-7 space-y-3">
+                  <div>
+                    <p class="font-label-sm text-label-sm text-primary">SCAN WITH GPAY · PHONEPE · PAYTM</p>
+                    <p class="font-headline-sm text-headline-sm text-on-surface mt-0.5">Pay ₹{{ plan.display_price }}</p>
+                    <p class="font-body-md text-body-md text-on-surface-variant mt-1">UPI ID: <strong class="text-on-surface" id="upi-id-text">{{ upi_id }}</strong></p>
+                  </div>
+
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" id="copy-upi-btn" class="bg-surface-container-lowest border border-outline-variant/70 text-on-surface hover:border-primary rounded-full px-4 py-2 font-label-sm text-label-sm font-semibold inline-flex items-center gap-1.5 transition-colors">
+                      <span class="material-symbols-outlined text-base">content_copy</span>
+                      <span id="copy-upi-label">Copy UPI ID</span>
+                    </button>
+                    <a href="{{ upi_uri }}" class="bg-inverse-surface text-inverse-on-surface hover:bg-primary rounded-full px-4 py-2 font-label-sm text-label-sm font-semibold inline-flex items-center gap-1.5 transition-colors">
+                      <span class="material-symbols-outlined text-base">open_in_new</span>
+                      Open UPI App
+                    </a>
+                  </div>
+
+                  <div class="space-y-1.5 pt-1">
+                    <label class="block font-label-sm text-label-sm text-on-surface" for="id_utr">UTR / TRANSACTION REFERENCE ID *</label>
+                    <input class="w-full rounded-xl bg-surface-container-lowest border border-outline-variant/70 px-4 py-2.5 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" id="id_utr" name="utr" value="{{ form_data.utr }}" maxlength="24" type="text" placeholder="e.g. 432112345678">
+                    <p class="text-xs text-on-surface-variant">After paying ₹{{ plan.display_price }}, paste the 12-digit UTR/Ref No. from your UPI app.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cash Note Panel -->
+            <div class="bg-surface-container-low rounded-xl p-4 hidden border border-outline-variant/50" id="cash-box">
+              <p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-lg">payments</span>
+                <span>Submit your request and pay <strong>₹{{ plan.display_price }}</strong> at the club reception desk. Staff will activate your plan once collected.</span>
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between bg-surface-container rounded-xl px-4 py-3">
+              <span class="font-body-md text-body-md text-on-surface-variant">Total payable to {{ upi_payee_name }}</span>
+              <span class="font-headline-sm text-headline-sm text-on-surface">₹{{ plan.display_price }}</span>
+            </div>
+
+            <button class="w-full bg-primary text-on-primary hover:bg-primary-container rounded-full py-3.5 font-label-md text-label-md font-semibold inline-flex items-center justify-center gap-2 active:scale-95 transition-all duration-200" type="submit">
+              <span id="submit-label">Submit ₹{{ plan.display_price }} Payment for Verification</span>
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-6xl mx-auto px-4 md:px-8 pb-6 text-center font-body-md text-body-md text-on-surface-variant">
+    © 2025 SPORTS CLUB · UPI Payments to {{ upi_id }}
+  </footer>
+
+  <script>
+    (function () {
+      var upiBox = document.getElementById('upi-box');
+      var cashBox = document.getElementById('cash-box');
+      var utrInput = document.getElementById('id_utr');
+      var copyBtn = document.getElementById('copy-upi-btn');
+      var copyLabel = document.getElementById('copy-upi-label');
+
+      function syncMode() {
+        var checked = document.querySelector('input[name="payment_mode"]:checked');
+        var isUpi = !checked || checked.value === 'UPI';
+        upiBox.classList.toggle('hidden', !isUpi);
+        cashBox.classList.toggle('hidden', isUpi);
+        utrInput.required = isUpi;
+      }
+
+      document.querySelectorAll('input[name="payment_mode"]').forEach(function (el) {
+        el.addEventListener('change', syncMode);
+      });
+      syncMode();
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var text = document.getElementById('upi-id-text').textContent.trim();
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(function () {
+              copyLabel.textContent = 'Copied!';
+              setTimeout(function () { copyLabel.textContent = 'Copy UPI ID'; }, 2000);
+            });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

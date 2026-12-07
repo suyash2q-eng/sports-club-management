@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'sports/_theme_init.html' %}
+    <title>{% block title %}Dashboard{% endblock %} · Matchday FC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="rail offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar">
+            <div class="rail-brand">
+                <a class="brand-badge text-decoration-none" href="{% url 'home' %}" title="Home"><img class="brand-emblem" src="{% static 'images/bluelock-emblem.png' %}" alt="Blue Lock emblem"></a>
+                <button type="button" class="btn-close btn-close-white ms-auto d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+            </div>
+
+            <nav class="rail-nav">
+                <a class="rail-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}" title="Dashboard" aria-label="Dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+
+                <div class="rail-sep" aria-hidden="true"></div>
+                {% if request.user.is_staff or request.user.is_superuser %}
+                <a class="rail-link {% if request.resolver_match.url_name == 'members' %}active{% endif %}" href="{% url 'members' %}" title="Members" aria-label="Members"><i class="bi bi-people-fill"></i><span>Members</span></a>
+                {% endif %}
+                <a class="rail-link {% if request.resolver_match.url_name == 'coaches' %}active{% endif %}" href="{% url 'coaches' %}" title="Coaches" aria-label="Coaches"><i class="bi bi-person-badge-fill"></i><span>Coaches</span></a>
+                <a class="rail-link {% if request.resolver_match.url_name == 'staff' %}active{% endif %}" href="{% url 'staff' %}" title="Staff" aria-label="Staff"><i class="bi bi-person-workspace"></i><span>Staff</span></a>
+
+                <div class="rail-sep" aria-hidden="true"></div>
+                <a class="rail-link {% if request.resolver_match.url_name == 'sports' %}active{% endif %}" href="{% url 'sports' %}" title="Sports" aria-label="Sports"><i class="bi bi-dribbble"></i><span>Sports</span></a>
+                <a class="rail-link {% if request.resolver_match.url_name == 'facilities' %}active{% endif %}" href="{% url 'facilities' %}" title="Facilities" aria-label="Facilities"><i class="bi bi-building-fill"></i><span>Facilities</span></a>
+                <a class="rail-link {% if request.resolver_match.url_name == 'equipment' %}active{% endif %}" href="{% url 'equipment' %}" title="Equipment" aria-label="Equipment"><i class="bi bi-tools"></i><span>Equipment</span></a>
+
+                <div class="rail-sep" aria-hidden="true"></div>
+                <a class="rail-link {% if request.resolver_match.url_name == 'sessions' %}active{% endif %}" href="{% url 'sessions' %}" title="Training Sessions" aria-label="Training Sessions"><i class="bi bi-calendar2-week-fill"></i><span>Training Sessions</span></a>
+                <a class="rail-link {% if request.resolver_match.url_name == 'attendance' %}active{% endif %}" href="{% url 'attendance' %}" title="Attendance" aria-label="Attendance"><i class="bi bi-clipboard2-check-fill"></i><span>Attendance</span></a>
+
+                {% if request.user.is_staff or request.user.is_superuser %}
+                <div class="rail-sep" aria-hidden="true"></div>
+                <a class="rail-link {% if request.resolver_match.url_name == 'memberships' %}active{% endif %}" href="{% url 'memberships' %}" title="Memberships" aria-label="Memberships"><i class="bi bi-card-checklist"></i><span>Memberships</span></a>
+                <a class="rail-link {% if request.resolver_match.url_name == 'payments' %}active{% endif %}" href="{% url 'payments' %}" title="Payments" aria-label="Payments"><i class="bi bi-cash-coin"></i><span>Payments</span></a>
+                {% endif %}
+
+                <div class="rail-sep" aria-hidden="true"></div>
+                <a class="rail-link {% if request.resolver_match.url_name == 'tournaments' %}active{% endif %}" href="{% url 'tournaments' %}" title="Tournaments" aria-label="Tournaments"><i class="bi bi-award-fill"></i><span>Tournaments</span></a>
+                <a class="rail-link {% if request.resolver_match.url_name == 'registrations' %}active{% endif %}" href="{% url 'registrations' %}" title="Registrations" aria-label="Registrations"><i class="bi bi-pencil-square"></i><span>Registrations</span></a>
+            </nav>
+
+            <div class="rail-foot">
+                {% if request.user.is_staff or request.user.is_superuser %}
+                <a class="rail-link" href="/admin/" target="_blank" rel="noopener" title="Admin Panel" aria-label="Admin Panel"><i class="bi bi-shield-lock-fill"></i><span>Admin Panel</span></a>
+                {% else %}
+                <a class="rail-link" href="{% url 'home' %}" title="Club Home" aria-label="Club Home"><i class="bi bi-house-fill"></i><span>Home</span></a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <form class="topsearch" method="get" action="" role="search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search coaches, sports, sessions..." aria-label="Search">
+                </form>
+
+                <nav class="topnav d-none d-lg-flex" aria-label="Quick navigation">
+                    <a class="top-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a>
+                    <a class="top-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <a class="top-link {% if request.resolver_match.url_name == 'members' %}active{% endif %}" href="{% url 'members' %}">My Team</a>
+                    {% endif %}
+                    <a class="top-link {% if request.resolver_match.url_name == 'sessions' %}active{% endif %}" href="{% url 'sessions' %}">Schedule</a>
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <a class="top-link {% if request.resolver_match.url_name == 'payments' %}active{% endif %}" href="{% url 'payments' %}">Finances</a>
+                    {% endif %}
+                </nav>
+
+                <div class="top-actions ms-auto">
+                    {% if request.user.is_staff or request.user.is_superuser %}
+                    <a class="utility-btn utility-admin" href="/admin/" target="_blank" rel="noopener" title="Admin Panel" aria-label="Admin Panel"><i class="bi bi-shield-lock"></i></a>
+                    {% endif %}
+                    <div class="dropdown">
+                        <button class="utility-btn" type="button" id="settings-menu-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Settings" aria-label="Settings"><i class="bi bi-gear"></i></button>
+                        <div class="dropdown-menu dropdown-menu-end settings-menu" aria-labelledby="settings-menu-btn">
+                            <div class="settings-head">
+                                <span class="settings-title">Settings</span>
+                                <span class="settings-sub">Appearance &amp; account</span>
+                            </div>
+                            <div class="settings-section">
+                                <div class="settings-label">Appearance</div>
+                                <div class="theme-choice" role="group" aria-label="Theme">
+                                    <button type="button" data-theme-choice="light" aria-pressed="false"><i class="bi bi-sun"></i><span>Light</span></button>
+                                    <button type="button" data-theme-choice="dark" aria-pressed="false"><i class="bi bi-moon-stars"></i><span>Dark</span></button>
+                                    <button type="button" data-theme-choice="system" aria-pressed="false"><i class="bi bi-display"></i><span>System</span></button>
+                                </div>
+                                <p class="settings-hint">System follows your device appearance.</p>
+                            </div>
+                            {% if request.user.is_staff or request.user.is_superuser %}
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item settings-link" href="/admin/" target="_blank" rel="noopener"><i class="bi bi-shield-lock"></i>Admin panel</a>
+                            <a class="dropdown-item settings-link" href="/api/" target="_blank" rel="noopener"><i class="bi bi-braces"></i>API browser</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if request.user.is_authenticated %}<span class="small me-2">{{ request.user.username }}</span><form method="post" action="{% url 'logout' %}" class="d-inline">{% csrf_token %}<button class="utility-btn" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button></form>{% else %}<a class="utility-btn" href="{% url 'login' %}">Sign in</a>{% endif %}
+                </div>
+            </header>
+
+            <main class="content">
+                <div class="page-head">
+                    <div>
+                        <h1 class="page-title">{% block heading %}Dashboard{% endblock %}</h1>
+                        <p class="page-sub">{% block subheading %}{% with u=request.resolver_match.url_name %}{% if u == 'dashboard' %}Club overview and live operations{% elif u == 'members' %}Member directory, profiles and contact details{% elif u == 'coaches' %}Coaching team and sport assignments{% elif u == 'staff' %}Club staff directory and roles{% elif u == 'sports' %}Sports programmes offered by the club{% elif u == 'facilities' %}Venues, pitches and facilities{% elif u == 'equipment' %}Equipment inventory and condition{% elif u == 'sessions' %}Training calendar and session planning{% elif u == 'attendance' %}Attendance records and participation{% elif u == 'memberships' %}Plans, subscriptions and renewals{% elif u == 'payments' %}Payments, receipts and revenue{% elif u == 'tournaments' %}Competitions and club events{% elif u == 'registrations' %}Tournament entries and registrations{% endif %}{% endwith %}{% endblock %}</p>
+                    </div>
+                </div>
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="footer-bar">
+                Matchday FC · Sports Club Management · Django + DRF · SQLite
+            </footer>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

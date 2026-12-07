@@ -1,0 +1,20 @@
+{% extends 'sports/base.html' %}
+{% block title %}Access Restricted{% endblock %}
+{% block heading %}Staff Access Required{% endblock %}
+{% block subheading %}This section contains confidential club records{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-body">
+        <div class="empty-state" style="padding: 32px 20px;">
+            <i class="bi bi-shield-lock"></i>
+            <h2 class="h5 fw-bold mb-2">Restricted to club staff &amp; administrators</h2>
+            <p class="mb-4">You are signed in as <strong>{{ request.user.username }}</strong>, which is a member account. Confidential management pages are hidden and disabled for non-staff accounts.</p>
+            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                <a class="btn btn-accent" href="{% url 'dashboard' %}">Back to Dashboard</a>
+                <a class="btn btn-outline-secondary rounded-pill px-4" href="{% url 'home' %}">Club Homepage</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

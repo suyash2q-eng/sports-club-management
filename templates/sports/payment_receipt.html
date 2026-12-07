@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="en">
+<head>
+{% include 'sports/_stitch_head.html' %}
+<title>Receipt {{ payment.receipt_no }} · SPORTS CLUB</title>
+</head>
+<body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col">
+  <header class="sticky top-4 z-50 w-full bg-transparent print:hidden">
+    <nav class="flex justify-between items-center w-full max-w-5xl mx-auto px-4 md:px-8 gap-3">
+      <a class="flex items-center gap-2.5 bg-surface-container-lowest shadow-sm rounded-full px-5 py-2.5" href="{% url 'home' %}">
+        <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+        <span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">SPORTS CLUB</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a class="bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-5 py-2.5 font-label-md text-label-md font-semibold shadow-sm transition-colors" href="{% url 'home' %}">Home</a>
+        <a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary rounded-full px-5 py-2.5 font-label-md text-label-md font-semibold shadow-sm transition-colors" href="{% url 'dashboard' %}">Dashboard</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 md:px-8 py-10 flex items-center">
+    <section class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/50 shadow-sm overflow-hidden">
+      <div class="bg-inverse-surface text-inverse-on-surface px-8 py-7 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1">
+          {% if payment.payment_status == 'paid' or payment.payment_status == 'completed' %}
+          <div class="inline-flex items-center gap-2 bg-primary-fixed text-on-primary-fixed rounded-full px-3 py-1 font-label-sm text-label-sm font-semibold">
+            <span class="material-symbols-outlined text-base">check_circle</span>
+            PAYMENT VERIFIED &amp; PAID
+          </div>
+          {% elif payment.payment_status == 'failed' %}
+          <div class="inline-flex items-center gap-2 bg-error-container text-on-error-container rounded-full px-3 py-1 font-label-sm text-label-sm font-semibold">
+            <span class="material-symbols-outlined text-base">cancel</span>
+            PAYMENT REJECTED
+          </div>
+          {% else %}
+          <div class="inline-flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed rounded-full px-3 py-1 font-label-sm text-label-sm font-semibold">
+            <span class="material-symbols-outlined text-base">schedule</span>
+            PENDING VERIFICATION
+          </div>
+          {% endif %}
+          <h1 class="font-headline-md text-headline-md text-inverse-on-surface pt-1">Membership Receipt</h1>
+        </div>
+        <div class="text-left sm:text-right">
+          <p class="font-label-sm text-label-sm text-surface-variant">AMOUNT</p>
+          <p class="font-figure-lg text-figure-lg text-inverse-primary">₹{{ payment.amount }}</p>
+        </div>
+      </div>
+
+      <div class="p-8 space-y-6">
+        {% if payment.payment_status == 'pending' %}
+        <div class="bg-surface-container-low rounded-xl p-4 border border-outline-variant/50 flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary text-xl mt-0.5">verified_user</span>
+          <div class="font-body-md text-body-md text-on-surface-variant">
+            Your payment reference <strong>{{ payment.receipt_no }}</strong> has been submitted. Club staff will verify it against the UPI account and activate your plan shortly.
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface-container-low rounded-xl p-5">
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">RECEIPT / UTR REF</p>
+            <p class="font-body-lg text-body-lg font-semibold text-on-surface mt-0.5">{{ payment.receipt_no }}</p>
+          </div>
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">PAYMENT DATE</p>
+            <p class="font-body-lg text-body-lg font-semibold text-on-surface mt-0.5">{{ payment.payment_date }}</p>
+          </div>
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">MEMBER NAME</p>
+            <p class="font-body-lg text-body-lg font-semibold text-on-surface mt-0.5">{{ payment.member.name }}</p>
+          </div>
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">PAYMENT MODE</p>
+            <p class="font-body-lg text-body-lg font-semibold text-on-surface mt-0.5">{{ payment.payment_mode }}</p>
+          </div>
+          {% if subscription %}
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">MEMBERSHIP PLAN</p>
+            <p class="font-body-lg text-body-lg font-semibold text-primary mt-0.5">{{ subscription.membership.plan_name }} ({{ subscription.status|title }})</p>
+          </div>
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant">VALIDITY</p>
+            <p class="font-body-lg text-body-lg font-semibold text-on-surface mt-0.5">{{ subscription.joining_date }} → {{ subscription.expiry_date }}</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 print:hidden">
+          <button type="button" onclick="window.print()" class="bg-surface-container-high text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full px-5 py-3 font-label-md text-label-md font-semibold inline-flex items-center gap-2 transition-colors">
+            <span class="material-symbols-outlined text-base">print</span>
+            Print Receipt
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <a class="bg-surface-container text-on-surface hover:bg-surface-container-high rounded-full px-5 py-3 font-label-md text-label-md font-semibold transition-colors" href="{% url 'home' %}">Back to Home</a>
+            <a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-6 py-3 font-label-md text-label-md font-semibold inline-flex items-center gap-2 transition-colors" href="{% url 'dashboard' %}">
+              Go to Dashboard <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
