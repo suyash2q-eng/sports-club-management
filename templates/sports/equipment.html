@@ -2,19 +2,11 @@
 {% block title %}Equipment{% endblock %}
 {% block heading %}Equipment{% endblock %}
 
-{% block content %}
-<div class="page-toolbar">
-    <form method="get" class="search-form">
-        <div class="search-wrap">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ q }}" placeholder="Search by equipment or sport...">
-        </div>
-        <button class="btn btn-accent" type="submit">Search</button>
-    </form>
-    <span class="result-count">{{ equipment|length }} item{{ equipment|length|pluralize }}</span>
-</div>
+{% block page_header %}{% endblock %}
 
+{% block content %}
 <div class="panel">
+    {% include 'sports/_list_header.html' with list_title='Equipment' list_icon='bi-tools' search_placeholder='Search by equipment or sport...' list_count=equipment|length q=q %}
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>

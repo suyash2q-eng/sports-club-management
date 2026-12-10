@@ -2,19 +2,12 @@
 {% block title %}Memberships{% endblock %}
 {% block heading %}Memberships{% endblock %}
 
-{% block content %}
-<div class="page-toolbar">
-    <form method="get" class="search-form">
-        <div class="search-wrap">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ q }}" placeholder="Search plans or member records...">
-        </div>
-        <button class="btn btn-accent" type="submit">Search</button>
-    </form>
-</div>
+{% block page_header %}{% endblock %}
 
+{% block content %}
 <div class="panel">
-    <div class="panel-head"><i class="bi bi-card-checklist"></i> Membership Plans</div>
+    {% include 'sports/_list_header.html' with list_title='Memberships' list_icon='bi-card-checklist' search_placeholder='Search plans or member records...' list_count=plans|length q=q %}
+    <div class="panel-head sub-panel-head">Membership Plans <span class="result-count">{{ plans|length }} records</span></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>
@@ -50,7 +43,7 @@
 </div>
 
 <div class="panel">
-    <div class="panel-head"><i class="bi bi-person-vcard"></i> Member Subscriptions</div>
+    <div class="panel-head sub-panel-head">Member Subscriptions <span class="result-count">{{ records|length }} records</span></div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>

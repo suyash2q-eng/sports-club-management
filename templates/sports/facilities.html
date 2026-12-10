@@ -2,19 +2,11 @@
 {% block title %}Facilities{% endblock %}
 {% block heading %}Facilities{% endblock %}
 
-{% block content %}
-<div class="page-toolbar">
-    <form method="get" class="search-form">
-        <div class="search-wrap">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ q }}" placeholder="Search by facility or location...">
-        </div>
-        <button class="btn btn-accent" type="submit">Search</button>
-    </form>
-    <span class="result-count">{{ facilities|length }} facilit{{ facilities|length|pluralize:"y,ies" }}</span>
-</div>
+{% block page_header %}{% endblock %}
 
+{% block content %}
 <div class="panel">
+    {% include 'sports/_list_header.html' with list_title='Facilities' list_icon='bi-building' search_placeholder='Search by facility or location...' list_count=facilities|length q=q %}
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>

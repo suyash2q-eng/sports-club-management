@@ -3,6 +3,7 @@
 <html class="scroll-smooth" lang="en">
 <head>
 {% include 'sports/_stitch_head.html' %}
+{% include 'sports/_theme_init.html' %}
 <title>{{ plan.name }} Checkout · SPORTS CLUB</title>
 </head>
 <body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col">
@@ -41,9 +42,9 @@
     </div>
 
     <section class="relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-sm">
-      <svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-        <path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
-        <circle cx="240" cy="280" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+      <svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none text-inverse-primary" fill="none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+        <path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="currentColor" stroke-dasharray="6 6" stroke-width="2"></path>
+        <circle cx="240" cy="280" r="180" stroke="currentColor" stroke-width="1.5"></circle>
       </svg>
 
       <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -150,7 +151,7 @@
             <div class="bg-surface-container-low rounded-xl p-5 space-y-4 border border-outline-variant/50" id="upi-box">
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
                 <div class="sm:col-span-5 flex justify-center">
-                  <div class="bg-white rounded-xl p-2 border border-outline-variant/50 shadow-sm max-w-[200px]">
+                  <div class="bg-surface-container-lowest rounded-xl p-2 border border-outline-variant/50 shadow-sm max-w-[200px]">
                     <img src="{% static 'images/upi-qr.jpg' %}" alt="UPI QR for {{ upi_payee_name }} ({{ upi_id }})" class="w-full h-auto rounded-lg">
                   </div>
                 </div>

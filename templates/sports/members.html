@@ -2,19 +2,11 @@
 {% block title %}Members{% endblock %}
 {% block heading %}Members{% endblock %}
 
-{% block content %}
-<div class="page-toolbar">
-    <form method="get" class="search-form">
-        <div class="search-wrap">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ q }}" placeholder="Search by name, email or phone...">
-        </div>
-        <button class="btn btn-accent" type="submit">Search</button>
-    </form>
-    <span class="result-count">{{ members|length }} member{{ members|length|pluralize }}</span>
-</div>
+{% block page_header %}{% endblock %}
 
+{% block content %}
 <div class="panel">
+    {% include 'sports/_list_header.html' with list_title='Members' list_icon='bi-people' search_placeholder='Search by name, email or phone...' list_count=members|length q=q %}
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>

@@ -1,0 +1,12 @@
+<div class="panel-head list-card-head">
+    <div class="list-card-title"><i class="bi {{ list_icon }}"></i><span>{{ list_title }}</span></div>
+    <div class="list-card-tools">
+        <form method="get" class="search-form" role="search">
+            <div class="search-wrap">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder="{{ search_placeholder }}" aria-label="{{ search_placeholder }}">
+            </div>
+        </form>
+        <span class="result-count">{{ list_count }} records{% if list_total %} · Total: ₹{{ list_total }}{% endif %}</span>
+    </div>
+</div>

@@ -5,7 +5,39 @@
 {% include 'sports/_stitch_head.html' %}
 {% include 'sports/_theme_init.html' %}
 <title>SPORTS CLUB — Matchday Editorial</title>
-<style>
+  <style>
+    .home-header-row { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:nowrap; position:relative; }
+    .home-nav { display:flex; flex:0 1 auto; min-width:0; white-space:nowrap; }
+    .home-header-row > a:first-child { white-space:nowrap; }
+    .home-actions { flex-shrink:0; display:flex; gap:12px; align-items:center; white-space:nowrap; }
+    .home-action { min-height:48px; display:inline-flex; align-items:center; justify-content:center; padding:0 20px; }
+    .home-header-row .home-menu-toggle { display:none; }
+    .home-mobile-menu { display:none; }
+    a { text-decoration:none; }
+    a:focus-visible, button:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+    @media (max-width: 1023px) {
+      .home-header-row { gap:12px; }
+      .home-nav { display:none !important; }
+      .home-header-row .home-menu-toggle { display:inline-flex; }
+      .home-mobile-menu.is-open { display:grid; position:absolute; top:calc(100% + 10px); left:0; right:0; z-index:60; gap:4px; padding:8px; border-radius:20px; background:rgb(var(--sc-surface-container-lowest)); box-shadow:0 12px 28px rgb(var(--sc-surface-dim) / .35); }
+      html.dark .home-mobile-menu.is-open, html[data-theme="dark"] .home-mobile-menu.is-open { background:rgb(var(--sc-inverse-surface)); }
+      .home-mobile-menu a { display:block; padding:12px 16px; border-radius:999px; }
+    }
+    @media (max-width: 639px) {
+      .home-header-row { gap:8px; }
+      .home-header-row > a:first-child { gap:8px; padding-left:12px; padding-right:12px; }
+      .home-actions { gap:6px; }
+      .home-action { min-height:44px; padding:0 8px; }
+      .home-actions #home-theme-toggle { width:40px; height:40px; }
+    }
+    @media (max-width: 359px) {
+      .home-header-row { gap:6px; }
+      .home-header-row > a:first-child { padding-left:8px; padding-right:8px; }
+      .home-header-row .home-menu-toggle { width:40px; height:40px; }
+      .home-actions { gap:4px; }
+      .home-actions #home-theme-toggle { width:36px; height:36px; }
+      .home-action { min-height:40px; padding:0 5px; font-size:11px; }
+    }
     @keyframes marquee {
       0% { transform: translateX(0%); }
       100% { transform: translateX(-50%); }
@@ -23,43 +55,48 @@
 <body class="bg-surface text-on-surface font-body-lg text-body-lg antialiased selection:bg-primary selection:text-on-primary">
 <!-- 1. Floating Pill Navbar -->
 <header class="sticky top-4 z-50 w-full bg-transparent dark:bg-transparent">
-<nav class="flex flex-wrap justify-between items-center w-full max-w-7xl mx-auto px-4 md:px-8 gap-3">
+<nav class="home-header-row w-full max-w-7xl mx-auto px-4 md:px-8">
 <!-- Brand Pill -->
 <a class="flex items-center gap-2.5 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none rounded-full px-5 py-2.5 active:scale-95 transition-all duration-200" href="#home" aria-label="SPORTS CLUB">
 <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
 <span class="font-headline-sm text-headline-sm font-bold text-on-surface dark:text-inverse-on-surface tracking-tight"><span class="hidden sm:inline">SPORTS CLUB</span><span class="sm:hidden">SC</span></span>
 </a>
 <!-- Segmented Menu Pill (Desktop) -->
-<div class="hidden md:flex items-center gap-1 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none rounded-full p-1.5">
+<div class="home-nav items-center gap-1 bg-surface-container-lowest dark:bg-inverse-surface shadow-sm dark:shadow-none rounded-full p-1.5">
 <a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold bg-surface-container-low hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#home">Home</a>
 <a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#sports">Sports</a>
 <a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#memberships">Memberships</a>
 <a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#coaches">Coaches</a>
 <a data-nav-link class="px-4 py-2 rounded-full font-label-md text-label-md text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#tournaments">Tournaments</a>
-{% if request.user.is_authenticated %}
-<a class="px-4 py-2 rounded-full font-label-md text-label-md text-primary font-semibold hover:bg-primary-fixed/40 transition-colors duration-200" href="{% url 'dashboard' %}">Dashboard</a>
-{% endif %}
+</div>
+<button type="button" class="home-menu-toggle w-11 h-11 shrink-0 rounded-full bg-surface-container-lowest dark:bg-inverse-surface text-on-surface dark:text-inverse-on-surface inline-flex items-center justify-center shadow-sm" id="home-menu-toggle" aria-expanded="false" aria-controls="home-mobile-menu" aria-label="Open navigation menu"><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+<div class="home-mobile-menu" id="home-mobile-menu">
+<a class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface" href="#home">Home</a>
+<a class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface" href="#sports">Sports</a>
+<a class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface" href="#memberships">Memberships</a>
+<a class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface" href="#coaches">Coaches</a>
+<a class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface" href="#tournaments">Tournaments</a>
 </div>
 <!-- Trailing Primary Actions -->
-<div class="flex items-center gap-2 max-sm:ml-auto">
+<div class="home-actions">
 <button type="button" id="home-theme-toggle" data-theme-cycle class="w-11 h-11 shrink-0 rounded-full bg-surface-container-lowest text-on-surface hover:text-primary dark:bg-inverse-surface dark:text-inverse-on-surface dark:hover:text-inverse-primary shadow-sm dark:shadow-none inline-flex items-center justify-center transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" title="Theme: Light" aria-label="Theme: Light. Switch to Dark.">
 <span class="material-symbols-outlined text-xl" aria-hidden="true">light_mode</span>
 </button>
 {% if request.user.is_authenticated %}
-<a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-4 sm:px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="{% url 'dashboard' %}">
-        Dashboard
-      </a>
 <form method="post" action="{% url 'logout' %}" class="inline">
 {% csrf_token %}
-<button class="bg-surface-container-lowest text-on-surface hover:bg-inverse-surface hover:text-inverse-on-surface rounded-full px-4 sm:px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" type="submit">
+<button class="home-action border border-outline-variant/40 bg-surface-container-lowest text-on-surface hover:bg-surface-container-low rounded-full font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" type="submit">
           Sign out
         </button>
 </form>
+<a class="home-action bg-primary text-on-primary hover:bg-primary-container rounded-full font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="{% url 'dashboard' %}">
+        Dashboard
+      </a>
 {% else %}
-<a class="hidden sm:inline-flex bg-surface-container-lowest text-on-surface hover:text-primary rounded-full px-4 sm:px-5 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
+<a class="home-action bg-surface-container-lowest text-on-surface hover:text-primary rounded-full font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
         Sign in
       </a>
-<a class="bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary dark:bg-primary dark:text-on-primary dark:hover:bg-primary-container dark:hover:text-on-primary rounded-full px-4 sm:px-6 py-3 font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="signup">
+<a class="home-action bg-inverse-surface text-inverse-on-surface hover:bg-primary hover:text-on-primary dark:bg-primary dark:text-on-primary dark:hover:bg-primary-container dark:hover:text-on-primary rounded-full font-label-md text-label-md font-semibold shadow-sm active:scale-95 transition-all duration-200" href="#login" data-open-tab="signup">
         Join now
       </a>
 {% endif %}
@@ -70,15 +107,15 @@
 <!-- 2. Hero Section -->
 <section class="scroll-mt-28 relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden px-8 py-14 md:px-14 md:py-20" id="home">
 <!-- Subtle Green Sparkline / Vortex Graphic Accent -->
-<svg class="absolute top-0 right-0 w-2/3 h-full opacity-20 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
-<circle cx="540" cy="240" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
-<circle cx="540" cy="240" r="260" stroke="#71dc92" stroke-width="1"></circle>
+<svg class="absolute top-0 right-0 w-2/3 h-full opacity-20 pointer-events-none text-inverse-primary" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="currentColor" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="540" cy="240" r="180" stroke="currentColor" stroke-width="1.5"></circle>
+<circle cx="540" cy="240" r="260" stroke="currentColor" stroke-width="1"></circle>
 </svg>
 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 <!-- Left Editorial Column -->
 <div class="lg:col-span-7 space-y-8">
-<div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-1.5">
 <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim inline-block"></span>
 <span class="font-label-md text-label-md text-inverse-on-surface tracking-widest">EST. 1998 · MUMBAI</span>
 </div>
@@ -92,19 +129,19 @@
 <a class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-7 py-3.5 font-label-md text-label-md font-semibold active:scale-95 transition-all duration-200" href="#memberships">
               Explore memberships
             </a>
-<a class="border border-outline-variant/40 dark:border-white/20 text-inverse-on-surface hover:bg-surface-container-lowest/10 dark:hover:bg-white/10 rounded-full px-7 py-3.5 font-label-md text-label-md font-semibold active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
+<a class="border border-outline-variant/40 dark:border-on-surface/20 text-inverse-on-surface hover:bg-surface-container-lowest/10 dark:hover:bg-on-surface/10 rounded-full px-7 py-3.5 font-label-md text-label-md font-semibold active:scale-95 transition-all duration-200" href="#login" data-open-tab="login">
               {% if request.user.is_authenticated %}Open club portal{% else %}Member sign in{% endif %}
             </a>
 </div>
 <!-- Stat Chips -->
 <div class="pt-4 flex flex-wrap items-center gap-3">
-<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary">
+<div class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary">
               12 sports
             </div>
-<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
+<div class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
               48 coaches
             </div>
-<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
+<div class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
               2,400+ members
             </div>
 </div>
@@ -237,9 +274,9 @@
 
 <!-- Featured Coach Spotlight: Ego Jinpachi -->
 <div class="relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-sm">
-<svg class="absolute top-0 right-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
-<circle cx="560" cy="260" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+<svg class="absolute top-0 right-0 w-2/3 h-full opacity-15 pointer-events-none text-inverse-primary" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="currentColor" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="560" cy="260" r="180" stroke="currentColor" stroke-width="1.5"></circle>
 </svg>
 <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
 <div class="md:col-span-4 flex justify-center">
@@ -248,7 +285,7 @@
 </div>
 </div>
 <div class="md:col-span-8 space-y-4">
-<div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-1.5">
 <span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
 <span class="font-label-md text-label-md text-inverse-primary tracking-widest">HEAD COACH · {% if ego_coach %}{{ ego_coach.coach.sport.sport_name|upper }}{% else %}FOOTBALL{% endif %}</span>
 </div>
@@ -257,10 +294,10 @@
             {% if ego_coach %}{{ ego_coach.bio }}{% else %}Architect of the club's striker and high-performance training system — focused on razor-sharp decision-making, finishing under pressure, and relentless matchday execution.{% endif %}
           </p>
 <div class="flex flex-wrap items-center gap-3 pt-2">
-<span class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary">
+<span class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary">
               {% if ego_coach %}{{ ego_coach.coach.experience }} yrs experience{% else %}12 yrs experience{% endif %}
             </span>
-<span class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
+<span class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface">
               {% if ego_coach %}{{ ego_coach.lab }}{% else %}Tactical &amp; Striker Lab{% endif %}
             </span>
 <a href="#memberships" class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-5 py-2 font-label-md text-label-md font-semibold transition-colors">
@@ -502,14 +539,14 @@
 <!-- 8. Member Portal / Login on Homepage -->
 <section class="scroll-mt-28 space-y-8" id="login">
 <div class="relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-12">
-<svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-<path d="M80 540C220 400 300 260 470 210C630 160 710 70 810 30" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
-<circle cx="220" cy="300" r="170" stroke="#71dc92" stroke-width="1.5"></circle>
+<svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none text-inverse-primary" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M80 540C220 400 300 260 470 210C630 160 710 70 810 30" stroke="currentColor" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="220" cy="300" r="170" stroke="currentColor" stroke-width="1.5"></circle>
 </svg>
 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
 <!-- Left Editorial Access Info -->
 <div class="lg:col-span-6 space-y-6">
-<div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<div class="inline-flex items-center gap-2.5 bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-1.5">
 <span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
 <span class="font-label-md text-label-md text-inverse-on-surface tracking-widest">CLUBHOUSE ACCESS</span>
 </div>
@@ -520,11 +557,11 @@
               Access your separate operations dashboard for training sessions, attendance logs, payments, and tournament entries.
             </p>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-lg p-4 space-y-1">
+<div class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-lg p-4 space-y-1">
 <p class="font-label-sm text-label-sm text-inverse-primary">MEMBERS</p>
 <p class="font-body-md text-body-md text-inverse-on-surface">Sessions, schedule &amp; tournament status</p>
 </div>
-<div class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-lg p-4 space-y-1">
+<div class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-lg p-4 space-y-1">
 <p class="font-label-sm text-label-sm text-inverse-primary">STAFF &amp; COACHES</p>
 <p class="font-body-md text-body-md text-inverse-on-surface">Full club operations at /dashboard/</p>
 </div>
@@ -648,7 +685,7 @@
 <p class="font-label-md text-label-md text-inverse-primary dark:text-primary tracking-widest">MATCHDAY DISPATCH</p>
 <h3 class="font-headline-md text-headline-md text-inverse-on-surface dark:text-on-surface">Weekly training notes &amp; tournament drops.</h3>
 <form class="flex items-center gap-2 max-w-md pt-2" onsubmit="event.preventDefault();">
-<input class="w-full rounded-full bg-surface-container-lowest/10 dark:bg-white/10 border border-outline-variant/30 dark:border-white/20 px-5 py-3 font-body-md text-body-md text-inverse-on-surface placeholder:text-surface-variant focus:outline-none focus:border-inverse-primary" placeholder="you@domain.com" type="email"/>
+<input class="w-full rounded-full bg-surface-container-lowest/10 dark:bg-on-surface/10 border border-outline-variant/30 dark:border-on-surface/20 px-5 py-3 font-body-md text-body-md text-inverse-on-surface placeholder:text-surface-variant focus:outline-none focus:border-inverse-primary" placeholder="you@domain.com" type="email"/>
 <button class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-6 py-3 font-label-md text-label-md font-semibold shrink-0 active:scale-95 transition-all duration-200" type="submit">
               Subscribe
             </button>
@@ -683,7 +720,7 @@
 </div>
 </div>
 <!-- Oversized Wordmark -->
-<div class="pt-6 border-t border-outline-variant/20 dark:border-white/10">
+<div class="pt-6 border-t border-outline-variant/20 dark:border-on-surface/10">
 <p class="font-display-xl-mobile text-display-xl-mobile md:font-display-xl md:text-display-xl font-bold text-inverse-on-surface dark:text-on-surface tracking-tight select-none">
           SPORTS CLUB
         </p>
@@ -692,13 +729,13 @@
 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-body-md text-body-md text-surface-variant">
 <p>© 2025 SPORTS CLUB. All rights reserved.</p>
 <div class="flex items-center gap-4">
-<a aria-label="Instagram" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
+<a aria-label="Instagram" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-on-surface/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
 <span class="material-symbols-outlined text-lg">photo_camera</span>
 </a>
-<a aria-label="YouTube" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
+<a aria-label="YouTube" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-on-surface/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
 <span class="material-symbols-outlined text-lg">play_circle</span>
 </a>
-<a aria-label="Share" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
+<a aria-label="Share" class="w-9 h-9 rounded-full bg-surface-container-lowest/10 dark:bg-on-surface/10 flex items-center justify-center text-inverse-on-surface hover:text-inverse-primary transition-colors" href="#home">
 <span class="material-symbols-outlined text-lg">share</span>
 </a>
 </div>
@@ -706,13 +743,13 @@
 </div>
 </footer>
 <!-- Coach Spotlight Popup Modal -->
-<div id="coach-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-coach-name">
+<div id="coach-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-inverse-surface/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-coach-name">
 <div class="relative w-full max-w-4xl bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-2xl">
-<svg class="absolute top-0 right-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
-<circle cx="560" cy="260" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
+<svg class="absolute top-0 right-0 w-2/3 h-full opacity-15 pointer-events-none text-inverse-primary" fill="none" viewbox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+<path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="currentColor" stroke-dasharray="6 6" stroke-width="2"></path>
+<circle cx="560" cy="260" r="180" stroke="currentColor" stroke-width="1.5"></circle>
 </svg>
-<button type="button" id="coach-modal-close" aria-label="Close coach profile" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-surface-container-lowest/10 dark:bg-white/10 hover:bg-surface-container-lowest/20 dark:hover:bg-white/20 text-inverse-on-surface flex items-center justify-center transition-colors">
+<button type="button" id="coach-modal-close" aria-label="Close coach profile" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-surface-container-lowest/10 dark:bg-on-surface/10 hover:bg-surface-container-lowest/20 dark:hover:bg-on-surface/20 text-inverse-on-surface flex items-center justify-center transition-colors">
 <span class="material-symbols-outlined">close</span>
 </button>
 <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
@@ -722,15 +759,15 @@
 </div>
 </div>
 <div class="md:col-span-8 space-y-4">
-<div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-1.5">
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-1.5">
 <span class="w-2 h-2 rounded-full bg-inverse-primary inline-block"></span>
 <span id="modal-coach-sport" class="font-label-md text-label-md text-inverse-primary tracking-widest">HEAD COACH</span>
 </div>
 <h3 id="modal-coach-name" class="font-headline-lg text-headline-lg text-inverse-on-surface"></h3>
 <p id="modal-coach-bio" class="font-body-lg text-body-lg text-surface-variant max-w-2xl"></p>
 <div class="flex flex-wrap items-center gap-3 pt-2">
-<span id="modal-coach-exp" class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary"></span>
-<span id="modal-coach-lab" class="bg-surface-container-lowest/10 dark:bg-white/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface"></span>
+<span id="modal-coach-exp" class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-primary"></span>
+<span id="modal-coach-lab" class="bg-surface-container-lowest/10 dark:bg-on-surface/10 rounded-full px-4 py-2 font-label-md text-label-md text-inverse-on-surface"></span>
 <a href="#memberships" id="modal-coach-cta" class="bg-primary text-on-primary hover:bg-primary-container rounded-full px-5 py-2 font-label-md text-label-md font-semibold transition-colors">
             Train with Ego
           </a>
@@ -843,6 +880,33 @@
     }
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeCoachModal();
+    });
+  })();
+</script>
+<script>
+  (function () {
+    var toggle = document.getElementById('home-menu-toggle');
+    var menu = document.getElementById('home-mobile-menu');
+    if (!toggle || !menu) return;
+    toggle.addEventListener('click', function () {
+      var open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      menu.classList.toggle('is-open', open);
+    });
+    menu.addEventListener('click', function (event) {
+      if (event.target.closest('a')) {
+        menu.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open navigation menu');
+      }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        menu.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open navigation menu');
+      }
     });
   })();
 </script>

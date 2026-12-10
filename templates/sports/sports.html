@@ -2,19 +2,11 @@
 {% block title %}Sports{% endblock %}
 {% block heading %}Sports{% endblock %}
 
-{% block content %}
-<div class="page-toolbar">
-    <form method="get" class="search-form">
-        <div class="search-wrap">
-            <i class="bi bi-search"></i>
-            <input type="text" name="q" value="{{ q }}" placeholder="Search by sport or category...">
-        </div>
-        <button class="btn btn-accent" type="submit">Search</button>
-    </form>
-    <span class="result-count">{{ sports|length }} sport{{ sports|length|pluralize }}</span>
-</div>
+{% block page_header %}{% endblock %}
 
+{% block content %}
 <div class="panel">
+    {% include 'sports/_list_header.html' with list_title='Sports' list_icon='bi-dribbble' search_placeholder='Search by sport or category...' list_count=sports|length q=q %}
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>

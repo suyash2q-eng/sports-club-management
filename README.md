@@ -1,167 +1,79 @@
-<p align="center">
-  <img src="static/images/bluelock-emblem.png" alt="Sports Club emblem" width="96">
-</p>
+# Sports Club Management
 
-<h1 align="center">Sports Club Management</h1>
+A React single-page application for Matchday FC, backed by a seeded browser demo by default. It ports the Django sports-club UI while keeping the original Django templates and static theme as visual references.
 
-<p align="center">
-  <strong>Matchday Editorial</strong> — a frontend for a modern sports club: public club site, member dashboard, and staff operations tools.
-</p>
-
-<p align="center">
-  <img alt="Django templates" src="https://img.shields.io/badge/Django-templates-0C4B33?logo=django&logoColor=white">
-  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black">
- 
-</p>
-
----
-
-## Overview
-
-This repository contains the **frontend only** of the Sports Club Management project: Django templates and static assets for a fictional club called **Matchday FC**. It includes an editorial public homepage, an embedded sign-in/sign-up experience, membership checkout screens, a member dashboard, and a full staff operations shell for managing the club.
-
-The UI is built with Django's template language and ships without a JavaScript build step. Styling combines a Tailwind CDN-based editorial system for the public pages with a custom CSS dashboard shell using Bootstrap Icons, and a persistent light/dark/system theme.
-
-> **Scope:** Backend code, database, API, and migrations are intentionally not part of this repository. The templates require a Django backend to render, so this is not a standalone static site and is not deployable to GitHub Pages as-is.
-
-## Highlights
-
-- **Editorial public homepage** with a matchday hero, facilities strip, sports grid, membership tiers, tournaments, and a seventh-coach spotlight.
-- **Embedded authentication card** on the homepage plus dedicated login and signup pages.
-- **Seven Ego coaches** (`Ego Jinpachi` and six sport-specific coaches) with an interactive coach spotlight modal.
-- **Membership checkout UI** for Bronze, Silver, and Gold tiers with UPI QR payment and UTR entry.
-- **Member dashboard** showing active subscriptions, payment history, and receipt links.
-- **Staff operations modules** for members, coaches, staff, sports, facilities, equipment, training sessions, attendance, memberships, payments, tournaments, and registrations.
-- **Weekly timetable UI** for sessions and attendance with a week switcher and staff edit controls.
-- **Light, dark, and system themes** persisted across visits via `localStorage` (`matchday-theme`).
-- **Responsive layout** from mobile (390 px) through desktop, including a collapsible navigation rail.
-
-## Screenshots
-
-### Homepage
-
-| Light | Dark |
+| Homepage, light | Homepage, dark |
 |:---:|:---:|
-| <img src="docs/screenshots/home-light.png" alt="Sports club homepage in light theme" width="100%"> | <img src="docs/screenshots/home-dark.png" alt="Sports club homepage in dark theme" width="100%"> |
+| <img src="docs/screenshots/home-light.png" alt="Homepage in light theme" width="100%"> | <img src="docs/screenshots/home-dark.png" alt="Homepage in dark theme" width="100%"> |
 
-### Staff dashboard
+## React app
 
-| Light | Dark |
-|:---:|:---:|
-| <img src="docs/screenshots/dashboard-light.png" alt="Staff dashboard in light theme" width="100%"> | <img src="docs/screenshots/dashboard-dark.png" alt="Staff dashboard in dark theme" width="100%"> |
+The Vite application is in `frontend/` in the full local workspace. It includes the public editorial homepage, login and signup, member/staff dashboards, searchable directories, membership checkout and receipts, payment approval, training timetable, attendance, tournaments, and registrations.
 
-### Mobile and scheduling
+- React 19, TypeScript, Vite, React Router, TanStack Query
+- Bootstrap CSS/icons and Tailwind utility classes for visual parity
+- Seeded localStorage service for a complete standalone demo
+- Optional HTTP adapter for a compatible JSON API
+- Light, dark, and system themes; responsive sidebar and mobile navigation
 
-| Mobile dashboard | Training sessions |
-|:---:|:---:|
-| <img src="docs/screenshots/dashboard-mobile-dark.png" alt="Mobile dashboard in dark theme" width="300"> | <img src="docs/screenshots/sessions-dark.png" alt="Weekly training sessions timetable in dark theme" width="100%"> |
+### Run locally
 
-## Pages
+Requirements: Node.js 24.x and npm.
 
-| Page | Route | Access |
-| --- | --- | --- |
-| Club homepage with embedded auth | `/` | Public |
-| Sign in | `/accounts/login/` | Public |
-| Create account | `/accounts/signup/` | Public |
-| Member dashboard | `/dashboard/` | Signed in |
-| Membership checkout | `/checkout/<plan>/` | Signed in |
-| Payment receipt | `/payment/receipt/<receipt_no>/` | Signed in |
-| Coaches | `/coaches/` | Signed in |
-| Staff directory | `/staff/` | Signed in |
-| Sports | `/sports/` | Signed in |
-| Facilities | `/facilities/` | Signed in |
-| Equipment | `/equipment/` | Signed in |
-| Training sessions | `/sessions/` | Signed in |
-| Attendance | `/attendance/` | Signed in |
-| Tournaments | `/tournaments/` | Signed in |
-| Registrations | `/registrations/` | Signed in |
-| Members | `/members/` | Staff only |
-| Memberships | `/memberships/` | Staff only |
-| Payments and approvals | `/payments/` | Staff only |
-| Access denied | rendered on `403` | Signed in |
-| Admin site and API | `/admin/`, `/api/` | Staff only |
-
-## Tech Stack
-
-| Layer | Choice |
-| --- | --- |
-| Templating | Django Template Language (inheritance, `{% url %}`, `{% static %}`) |
-| Editorial pages | Tailwind CSS loaded from CDN with custom design tokens |
-| Dashboard shell | Bootstrap 5.3.3 and Bootstrap Icons (CDN) |
-| Custom styling | `static/css/style.css` |
-| Behaviour | Vanilla JavaScript in `static/js/main.js` |
-| Typography | Inter and Space Grotesk via Google Fonts |
-| Build tooling | None required |
-
-## Project Structure
-
-```text
-.
-├── docs/
-│   └── screenshots/            # README screenshots
-├── static/
-│   ├── css/
-│   │   └── style.css           # Editorial, dashboard, timetable, and theme styles
-│   ├── images/                 # Emblem, coach portraits, hero art, UPI QR
-│   └── js/
-│       └── main.js             # Theme persistence and shared UI behaviour
-├── templates/
-│   ├── registration/
-│   │   ├── auth_base.html      # Shared auth layout
-│   │   ├── login.html
-│   │   └── signup.html
-│   └── sports/
-│       ├── _stitch_head.html   # Editorial page head and design tokens
-│       ├── _theme_init.html    # Early theme application
-│       ├── base.html           # Dashboard shell: rail, topbar, footer
-│       ├── home.html           # Public homepage and embedded auth
-│       ├── dashboard.html
-│       ├── checkout.html
-│       ├── payment_receipt.html
-│       ├── members.html
-│       ├── coaches.html
-│       ├── staff.html
-│       ├── sports.html
-│       ├── facilities.html
-│       ├── equipment.html
-│       ├── training_sessions.html
-│       ├── attendance.html
-│       ├── memberships.html
-│       ├── payments.html
-│       ├── tournaments.html
-│       ├── registrations.html
-│       └── access_denied.html
-├── .gitignore
-└── README.md
+```powershell
+cd D:\Django\myproject\frontend
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
 ```
 
-## Local Preview
+Open `http://127.0.0.1:5173/`.
 
-The templates use Django URLs and context variables, so they need the full Django project to render. To preview this frontend:
+Demo accounts:
 
-1. Place this repository's `templates/` and `static/` directories inside the Django project that provides the `sports` app.
-2. Ensure the project settings point at them:
+| Role | Username | Password |
+| --- | --- | --- |
+| Staff | `staff` | `matchday123` |
+| Member | `member` | `matchday123` |
 
-   ```python
-   TEMPLATES[0]["DIRS"] = [BASE_DIR / "templates"]
+The app is self-contained in seeded demo mode. Demo database, session, theme, and receipt state are stored in the browser's localStorage.
 
-   STATICFILES_DIRS = [BASE_DIR / "static"]
-   ```
+### Checks
 
-3. Run the Django development server:
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e
+npm run build
+```
 
-   ```bash
-   python manage.py runserver
-   ```
+Playwright end-to-end tests require Chromium; install it once with `npx playwright install chromium` if needed.
 
-A cloned copy of this repository alone does not include `manage.py`, the `sports` app, database, or API routes, so it cannot be started by itself.
+## Deployment and API
 
-## Notes
+- [Deployment guide](docs/deployment.md)
+- [Frontend/API contract and current integration gaps](docs/api-contract.md)
+- [Implementation and QA audit](docs/frontend-audit.md)
 
-- Sample members, coaches, payments, and fixtures are demo data from the development database.
-- The UPI QR image is part of the checkout UI; real payment approval is handled by the backend.
-- Visual direction is inspired by *Blue Lock*; all club branding and sample data are fictional.
+The frontend is published separately at [suyash2q-eng/sports-club-management-frontend](https://github.com/suyash2q-eng/sports-club-management-frontend) so this Django repository can keep its existing tracking scope. The standalone repository contains the React app, Yeager display font and license, tests, Vercel SPA rewrite, and deployment/API documentation.
 
----
+API mode is selected with `VITE_ENABLE_SEED_DATA=false`. The current Django project provides template-based authentication/checkout/receipts, not the full JSON contract needed by the SPA; see the API contract before connecting a production backend.
 
-<p align="center"><sub>Frontend for Matchday FC · Sports Club Management</sub></p>
+## Django template reference
+
+The existing Django UI remains under `templates/` and `static/`:
+
+```text
+templates/
+  sports/          Public pages, dashboard shell, operations pages
+  registration/    Login and signup layouts
+static/
+  css/             Dashboard, timetable, and theme styles
+  js/              Theme persistence and interactions
+  images/          Emblems, coach portraits, hero art, UPI QR
+docs/screenshots/  README screenshots
+frontend/          Standalone React/Vite application in the local workspace
+```
+
+For local development, use the React/Vite app at `http://127.0.0.1:5173/`. Do not start Django's development server; Vite is the workspace's only development server.

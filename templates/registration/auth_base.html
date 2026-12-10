@@ -2,17 +2,18 @@
 <html class="scroll-smooth" lang="en">
 <head>
 {% include 'sports/_stitch_head.html' %}
+{% include 'sports/_theme_init.html' %}
 <title>{% block title %}Sign in{% endblock %} · SPORTS CLUB</title>
 <style>
   .stitch-field-wrap input {
     width: 100%;
     border-radius: 0.75rem;
-    background-color: #ecf7e4;
-    border: 1px solid rgba(189, 202, 188, 0.7);
+    background-color: rgb(var(--sc-surface-container-low));
+    border: 1px solid rgb(var(--sc-outline-variant) / 0.7);
     padding: 0.75rem 1rem 0.75rem 2.75rem;
     font-family: Inter, sans-serif;
     font-size: 0.875rem;
-    color: #151e12;
+    color: rgb(var(--sc-on-surface));
     outline: none;
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
@@ -20,13 +21,13 @@
     padding-right: 2.75rem;
   }
   .stitch-field-wrap input:focus {
-    background-color: #ffffff;
-    border-color: #006a36;
-    box-shadow: 0 0 0 3px rgba(0, 106, 54, 0.16);
+    background-color: rgb(var(--sc-surface-container-lowest));
+    border-color: rgb(var(--sc-primary));
+    box-shadow: 0 0 0 3px rgb(var(--sc-primary) / 0.2);
   }
   .stitch-field-error .stitch-field-wrap input {
-    border-color: #ba1a1a;
-    background-color: #fff8f7;
+    border-color: rgb(var(--sc-error));
+    background-color: rgb(var(--sc-error-container));
   }
   .stitch-help ul {
     margin-top: 0.25rem;
@@ -56,10 +57,10 @@
 
   <main class="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-10 flex items-center justify-center">
     <section class="w-full relative bg-inverse-surface text-inverse-on-surface rounded-xl overflow-hidden p-6 md:p-10 shadow-sm">
-      <svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none" fill="none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
-        <path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="#71dc92" stroke-dasharray="6 6" stroke-width="2"></path>
-        <circle cx="240" cy="280" r="180" stroke="#71dc92" stroke-width="1.5"></circle>
-        <circle cx="240" cy="280" r="260" stroke="#71dc92" stroke-width="1"></circle>
+      <svg class="absolute top-0 left-0 w-2/3 h-full opacity-15 pointer-events-none text-inverse-primary" fill="none" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+        <path d="M120 520C240 420 320 260 480 220C640 180 720 80 820 40" stroke="currentColor" stroke-dasharray="6 6" stroke-width="2"></path>
+        <circle cx="240" cy="280" r="180" stroke="currentColor" stroke-width="1.5"></circle>
+        <circle cx="240" cy="280" r="260" stroke="currentColor" stroke-width="1"></circle>
       </svg>
 
       <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
