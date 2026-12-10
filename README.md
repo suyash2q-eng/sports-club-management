@@ -10,12 +10,8 @@
 
 <p align="center">
   <img alt="Django templates" src="https://img.shields.io/badge/Django-templates-0C4B33?logo=django&logoColor=white">
-  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white">
-  <img alt="CSS3" src="https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black">
-  <img alt="Tailwind CSS via CDN" src="https://img.shields.io/badge/Tailwind_CSS-CDN-06B6D4?logo=tailwindcss&logoColor=white">
-  <img alt="Bootstrap 5" src="https://img.shields.io/badge/Bootstrap-5.3.3-7952B3?logo=bootstrap&logoColor=white">
-  <img alt="Light and dark themes" src="https://img.shields.io/badge/Theme-light_%2F_dark-2F6F4E">
+ 
 </p>
 
 ---
