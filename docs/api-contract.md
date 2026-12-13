@@ -1,5 +1,7 @@
 # React SPA API contract
 
+> **Status:** This is the existing unversioned frontend adapter contract (default API base `/api`), not the approved target endpoint specification. The versioned target inventory and requirements are in [`API_REQUIREMENTS.md`](API_REQUIREMENTS.md), [`API_ENDPOINTS.md`](API_ENDPOINTS.md), [`API_SCHEMA_MAPPING.md`](API_SCHEMA_MAPPING.md), and [`API_GAP_REPORT.md`](API_GAP_REPORT.md). Those documents use `/api/v1/` as a proposed target and mark the repository model schema as provisional until the separately supplied schema is verified.
+
 This document describes the JSON API expected when `VITE_ENABLE_SEED_DATA=false`. The SPA's seeded localStorage service is the default and does not require these endpoints.
 
 ## Base URL and conventions
