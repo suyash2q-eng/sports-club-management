@@ -4,3 +4,6 @@
 !/docs/
 !/README.md
 !/.gitignore
+/.env
+/.env.*
+!/.env.example

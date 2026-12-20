@@ -59,14 +59,15 @@ No server credentials are needed for seed mode. Each browser gets its own editab
 Set `VITE_ENABLE_SEED_DATA=false` and configure the API variables in Vercel:
 
 ```text
-VITE_API_BASE_URL=https://api.example.com/api
+VITE_API_BASE_URL=/api
 VITE_API_TIMEOUT=15000
-VITE_AUTH_MODE=session
+VITE_GOOGLE_CLIENT_ID=<public Google Web client ID>
+VITE_ENABLE_SEED_DATA=false
 VITE_ADMIN_URL=https://api.example.com/admin/
 VITE_API_BROWSER_URL=https://api.example.com/api/
 ```
 
-The API must implement the contract in [`api-contract.md`](api-contract.md), including JSON authentication, staff authorization, checkout, and receipt access. The existing Django project does not currently provide all of those JSON endpoints: the SPA's HTTP adapter intentionally returns `501` for checkout and receipts. Configure CORS for the Vercel origin, HTTPS, Django trusted origins, CSRF cookie/header behavior, and cross-site session-cookie settings before enabling session auth. Session mode is the only complete end-to-end auth path in this adapter. Bearer mode sends a token already stored as `matchday-token`, but the current login adapter does not extract or save a token response; extend that flow before selecting bearer mode.
+The frontend uses the same-origin `/api` path. In `frontend/vercel.json`, Vercel proxies `/api/(.*)` to the Railway Django service at `https://api-production-030353f7.up.railway.app/api/$1`. The Django API provides Google/password JSON login, JWT access authentication, rotating HttpOnly refresh cookies, CSRF-protected refresh/logout, `/auth/me/`, health endpoints, and role/owner-scoped resource APIs. Configure CORS/CSRF for the exact frontend origin and secure cookies for HTTPS. JSON checkout/receipt and payment-approval API operations remain unimplemented; the adapter returns `501` for checkout and receipt. See the root [`AUTH.md`](../AUTH.md), [`API_DOCUMENTATION.md`](../API_DOCUMENTATION.md), and [`DEPLOYMENT.md`](../DEPLOYMENT.md).
 
 All `VITE_*` variables are embedded in the public client bundle. Never place secrets or private keys in them.
 
@@ -75,6 +76,6 @@ All `VITE_*` variables are embedded in the public client bundle. Never place sec
 - **A deep link returns a Vercel 404:** confirm `vercel.json` is present at the deployment root and the project builds to `dist`.
 - **The app still shows demo data:** check that `VITE_ENABLE_SEED_DATA=false` was set for the deployment environment and redeploy after changing it.
 - **API requests fail before reaching Django:** verify the API base URL, browser network errors, HTTPS, CORS origin, credentials, and CSRF configuration.
-- **Checkout or receipt displays a 501:** the configured API does not yet implement the corresponding operations; see [`api-contract.md`](api-contract.md).
+- **Checkout or receipt displays a 501:** those JSON operations are not implemented; use the Django page flow or follow the API contract work separately.
 - **Admin links lead back to the SPA:** set `VITE_ADMIN_URL` to the deployed Django admin URL. Leave `VITE_API_BROWSER_URL` empty to hide that optional link.
 - **The SPA is missing from the GitHub import screen:** this parent repository ignores `frontend/`; use the separate frontend repository path described above.

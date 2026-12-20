@@ -2,9 +2,9 @@
 
 ## Source and confidence
 
-**Provisional source:** `sports/models.py`, which contains 14 Django model classes with explicit `db_table` names. The separately supplied schema requested by the project owner was not present in the workspace when this document was drafted. Therefore this mapping is a repository-based provisional reference, not confirmation of the user's approved schema. Replace/verify it against the supplied schema before backend work.
+**Source:** No external SQL schema export was supplied. The user approved creating a fresh schema, so the 14 existing domain model definitions in `sports/models.py` are the starting point. The project adds a `GoogleIdentity` model and an explicit optional one-to-one relation from `Member` to Django's built-in user. This maps the current project model/migrations; it is not a mapping to a provider's pre-existing database.
 
-No Django code was changed to produce this document.
+The first MySQL deployment must use a new, empty database. Inspect any existing target schema and migration history before applying these migrations.
 
 ## Entity and column mapping
 
@@ -16,7 +16,7 @@ No Django code was changed to produce this document.
 | `coach` / Coach | `coach_id` AutoField | `name` CharField(50), `age` IntegerField, `gender` CharField(10), `phone` CharField(15), `sport` FK→Sport, `experience` IntegerField | `phone` | `GET /coaches/` |
 | `equipment` / Equipment | `equipment_id` AutoField | `equipment_name` CharField(50), `sport` FK→Sport, `quantity` IntegerField, `price` Decimal(10,2), `equipment_condition` CharField(30) optional, `purchase_date` DateField optional | None declared | `GET /equipment/` |
 | `facility` / Facility | `facility_id` AutoField | `facility_name` CharField(50), `location` CharField(50), `capacity` IntegerField, `sport` FK→Sport, `opening_time` TimeField, `closing_time` TimeField | None declared | `GET /facilities/` |
-| `member` / Member | `member_id` AutoField | `name` CharField(50), `age` IntegerField, `gender` CharField(10), `phone` CharField(15), `email` CharField(50) optional, `address` CharField(100) | `phone`; `email` (nullable and blankable) | `GET /members/`; used by attendance, payment, subscription, enrollment, and registration representations; member's own data must be identity-scoped |
+| `member` / Member | `member_id` AutoField | `user_id` nullable OneToOne FK→Django user, `name` CharField(50), `age` IntegerField, `gender` CharField(10), `phone` CharField(15), `email` CharField(50) optional, `address` CharField(100) | `user_id`; `phone`; `email` (nullable and blankable) | `GET /members/`; user relation is omitted from API serialization; used for server-derived record ownership |
 | `member_membership` / MemberMembership | `record_id` AutoField | `member` FK→Member, `membership` FK→Membership, `joining_date` DateField, `expiry_date` DateField, `amount` Decimal(10,2), `status` CharField(20) optional | None declared | `GET /member-memberships/`; dashboard/receipt relationship data; updated by payment approval business rule |
 | `membership` / Membership | `membership_id` AutoField | `plan_name` CharField(30), `duration` IntegerField, `fees` Decimal(10,2), `start_date` DateField optional, `end_date` DateField optional, `status` CharField(20) optional | `plan_name` | `GET /memberships/`; checkout selects plan by slug/name, but slug is frontend configuration, not a schema column |
 | `payment` / Payment | `payment_id` AutoField | `member` FK→Member, `amount` Decimal(10,2), `payment_date` DateField, `payment_mode` CharField(20), `payment_status` CharField(20) optional, `receipt_no` CharField(30) | `receipt_no` | `GET /payments/`; `POST /payments/{payment_id}/status/`; checkout creates; receipt reads |
@@ -25,11 +25,12 @@ No Django code was changed to produce this document.
 | `staff` / Staff | `staff_id` AutoField | `name` CharField(50), `gender` CharField(10), `phone` CharField(15), `email` CharField(50) optional, `role` CharField(30), `salary` Decimal(10,2) | `phone`; `email` (nullable and blankable) | `GET /staff/`; staff authorization is based on auth-user flags, not a declared Staff-to-user FK |
 | `tournament` / Tournament | `tournament_id` AutoField | `tournament_name` CharField(50), `sport` FK→Sport, `venue` CharField(50), `start_date` DateField, `end_date` DateField, `entry_fee` Decimal(10,2) | None declared | `GET /tournaments/`; public homepage list and authenticated tournament directory |
 | `tournament_registration` / TournamentRegistration | `registration_id` AutoField | `member` FK→Member, `tournament` FK→Tournament, `registration_date` DateField, `team_name` CharField(50) optional, `payment_status` CharField(20) optional, `result` CharField(30) optional | None declared | `GET /tournament-registrations/`; current UI is read-only |
-| `training_session` / TrainingSession | `session_id` AutoField | `sport` FK→Sport, `coach` FK→Coach, `facility` FK→Facility, `session_date` DateField, `session_time` TimeField, `duration` IntegerField | None declared | `GET/POST /training-sessions/`; `PATCH/DELETE /training-sessions/{session_id}/` |
+| `training_session` / TrainingSession | `session_id` AutoField | `sport` FK→Sport, `coach` FK→Coach, `facility` FK→Facility, `session_date` DateField, `session_time` TimeField, `duration` IntegerField | None declared | Authenticated GET; staff POST/PATCH/DELETE `/training-sessions/{session_id}/` |
+| `google_identity` / GoogleIdentity | `id` AutoField | `user` OneToOne FK→Django user, `google_sub` CharField(255), `email` EmailField(254), `email_verified` Boolean, Google profile fields and timestamps | `google_sub`; `user`; `email` | Backend-only Google sign-in identity mapping; Google `sub` is the stable external key |
 
 ## Relationship cardinality inferred from current models
 
-These are inferred from `ForeignKey` declarations. Re-check against the supplied schema. There are no `OneToOneField` or direct `ManyToManyField` declarations among the 14 models.
+These are inferred from the current Django model declarations. The original domain entities use `ForeignKey` relationships; account ownership adds two one-to-one links: `Member.user` (nullable) and `GoogleIdentity.user`.
 
 | Relationship | Cardinality | API representation currently expected |
 |---|---|---|
@@ -52,12 +53,14 @@ These are inferred from `ForeignKey` declarations. Re-check against the supplied
 
 The following are many-to-many relationships represented by association tables, not direct M2M fields: Member↔Membership through `member_membership`; Member↔TrainingSession through `session_enrollment`; Member↔Tournament through `tournament_registration`.
 
+Google identity is related to Django's user table via a one-to-one FK; `google_identity.google_sub` and its verified email are unique. `Member.user_id` is nullable and unique so existing member rows are not assigned to a Google account based on email.
+
 ## Schema facts not established by this source
 
 - The code declares no composite unique constraints, check constraints, enum choices, or database indexes in these model `Meta` classes.
-- Most non-nullable fields are required by the current Django model declarations; nullable/blankable exceptions are listed above. Actual database nullability must be checked against the supplied schema, because this file is described as auto-generated.
+- Non-nullable fields are required by the current Django model declarations; nullable/blankable exceptions are listed above. This schema is created by Django migrations for a new database.
 - `Member.email` and `Staff.email` are both nullable, blankable, and unique. Confirm the intended database's treatment of multiple null values.
-- Auth identity is represented by `AuthUser` in the frontend, but there is no `User` model or `Staff`/`Member` one-to-one relation in `sports/models.py`. The identity-to-profile rule used by the demo is email-based and must be confirmed before designing production account linkage.
+- Authentication uses Django's built-in user model. Google identities are matched by `sub`. `Member.user` is the explicit profile owner relation; no account or member profile is auto-linked by email alone.
 - The frontend has a configured membership plan slug, but the current Membership table has no slug column. The API must resolve the existing plan configuration to a Membership row without pretending that `slug` is a database column.
 - Amounts are represented as `number` in TypeScript while database models use Decimal fields. The JSON numeric precision/serialization contract should be confirmed.
 

@@ -1,6 +1,6 @@
 # React SPA API contract
 
-> **Status:** This is the existing unversioned frontend adapter contract (default API base `/api`), not the approved target endpoint specification. The versioned target inventory and requirements are in [`API_REQUIREMENTS.md`](API_REQUIREMENTS.md), [`API_ENDPOINTS.md`](API_ENDPOINTS.md), [`API_SCHEMA_MAPPING.md`](API_SCHEMA_MAPPING.md), and [`API_GAP_REPORT.md`](API_GAP_REPORT.md). Those documents use `/api/v1/` as a proposed target and mark the repository model schema as provisional until the separately supplied schema is verified.
+> **Status:** This is the unversioned frontend adapter contract (API base `/api`). Implemented authentication, ownership rules, and health endpoints are described in the project-root [`API_DOCUMENTATION.md`](../API_DOCUMENTATION.md). The API paths remain `/api/`; `/api/v1/` is not implemented.
 
 This document describes the JSON API expected when `VITE_ENABLE_SEED_DATA=false`. The SPA's seeded localStorage service is the default and does not require these endpoints.
 
@@ -9,20 +9,24 @@ This document describes the JSON API expected when `VITE_ENABLE_SEED_DATA=false`
 - Configure `VITE_API_BASE_URL` as the API root, for example `https://api.example.com/api`.
 - Resource lists may be a JSON array or a Django REST Framework pagination object with a `results` array.
 - Requests send `Accept: application/json`; JSON bodies use `Content-Type: application/json`.
-- Cookie/session mode includes credentials and sends the `csrftoken` cookie as `X-CSRFToken` on requests. Bearer mode reads `matchday-token` and sends `Authorization: Bearer <token>`.
+- The React API adapter sends the in-memory application access JWT as `Authorization: Bearer <token>`, includes credentials for the HttpOnly refresh cookie, and sends the CSRF value in `X-CSRFToken` for unsafe requests.
 - Non-2xx responses should include a readable `detail`, `error`, or `message` string. The client translates these into inline errors and notifications.
 - Date values use ISO `YYYY-MM-DD`; time values use `HH:mm` or `HH:mm:ss`.
 
 ## Required identity and auth endpoints
 
-These are expected by the adapter but are not currently exposed as JSON endpoints by the Django project.
+These endpoints are implemented by the Django project. Google GIS popup login is the primary Google flow; the Google client secret is not used.
 
 | Method | Path | Request | Response |
 | --- | --- | --- | --- |
-| POST | `/auth/login/` | `{ "username": "…", "password": "…" }` | `AuthUser` |
-| POST | `/auth/signup/` | `{ "username": "…", "email": "…", "name": "…", "password": "…" }` | `AuthUser` |
-| POST | `/auth/logout/` | Empty body | `204` or JSON |
-| GET | `/auth/me/` | Authenticated request | `AuthUser` |
+| POST | `/auth/login/` | `{ "username": "…", "password": "…" }` | Application `access`, `csrfToken`, `user`; refresh cookie |
+| POST | `/auth/signup/` | `{ "username": "…", "email": "…", "name": "…", "password": "…" }` | Application `access`, `csrfToken`, `user`; refresh cookie |
+| POST | `/auth/google/` | `{ "id_token": "…" }` | Application `access`, `csrfToken`, `user`; refresh cookie |
+| POST | `/auth/logout/` | Empty body + CSRF header | `204` |
+| GET | `/auth/me/` | Bearer-authenticated request | `AuthUser` |
+| POST | `/auth/token/refresh/` | HttpOnly refresh cookie + CSRF header | Rotated application access token |
+| POST | `/auth/token/verify/` | `{ "token": "…" }` | `{ "valid": true }` |
+| GET | `/health/`, `/health/database/` | None | Generic application/database status |
 
 `AuthUser` fields: `id`, `username`, `email`, `name`, `role` (`staff` or `member`), `isStaff`, and `isSuperuser`. Authorization must be enforced by the server; client-side route guards only improve navigation and are not security controls.
 
@@ -75,6 +79,6 @@ The HTTP adapter currently returns `501` for these operations because the existi
 
 Checkout input fields are `name`, `phone`, `age`, `gender`, `address`, `paymentMode` (`UPI` or `Cash`), and `utr`. The production server must verify payment status; the client must never mark a payment as paid based on form submission alone.
 
-## Existing Django integration gap
+## Remaining JSON integration gaps
 
-The current project exposes DRF resource serializers and Django form-based login, signup, checkout, and receipt pages. It does not currently provide the JSON auth, checkout, or receipt contract above. In API mode, the dashboard adapter also leaves `myPayments` and `mySubscriptions` empty until the API supplies those user-scoped collections. Seed mode remains the complete local demo path until the backend contract is implemented.
+Google/password JSON auth, JWT refresh/logout, member-scoped dashboard billing data, and the resource read/session/attendance APIs are implemented. JSON checkout and receipt retrieval still return `501` in the React adapter, and payment approval remains a Django page workflow rather than a JSON API route. Seed mode remains available as the frontend's default local demo path.

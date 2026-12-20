@@ -1,12 +1,12 @@
 # Frontend API Requirements
 
-**Status:** Provisional, based on the current React frontend and the 14 model classes in `sports/models.py`. The user-supplied schema has not been provided; confirm every schema mapping in `API_SCHEMA_MAPPING.md` against that source before backend work.
+**Status:** Frontend requirements inventory. The approved implementation uses the existing `/api/` prefix and the fresh Django-managed schema described in `API_SCHEMA_MAPPING.md`. For implemented route/status details, use the project-root [`API_DOCUMENTATION.md`](../API_DOCUMENTATION.md); this document retains broader frontend operations that are not all implemented as JSON APIs.
 
 **Scope:** API contract requirements only. This document does not implement or certify a backend.
 
 ## Frontend inventory
 
-`frontend/src/App.tsx` declares 19 concrete routes and one wildcard route. API requirements are driven by the 27 methods in `frontend/src/services/types.ts`; one additional `GET /auth/me/` path constant exists but is not currently called by the frontend.
+`frontend/src/App.tsx` declares 19 concrete routes and one wildcard route. The current API requirements are driven by the methods in `frontend/src/services/types.ts`, including Google login and refresh-based authentication restoration.
 
 | Frontend route or area | User action / data use | Related entities | Required endpoint operations | Access requirement |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | `/login`, embedded homepage sign-in | Submit username and password | Django user/auth identity | `POST /auth/login/` | Anonymous |
 | `/signup`, embedded homepage sign-up | Create a member account | Django user/auth identity; Member profile as currently modeled | `POST /auth/signup/` | Anonymous; new account must not self-assign staff role |
 | Header sign-out | End current session | Django user/auth identity | `POST /auth/logout/` | Authenticated |
-| Auth identity bootstrap | Frontend has an `/auth/me/` endpoint constant; current `AuthContext` does not call it | Django user/auth identity | `GET /auth/me/` is recommended for server-verified identity restoration | Authenticated; return current role from server |
+| Auth identity bootstrap | Frontend restores the cookie session and requests server-verified identity | Django user/auth identity | `POST /auth/token/refresh/` then `GET /auth/me/` | Refresh cookie + CSRF, then authenticated; return current role from server |
 | `/dashboard` staff view | Show counts, revenue, upcoming sessions, recent payments | All dashboard count entities; TrainingSession, Payment | `GET /dashboard/`; collection reads for sessions and staff payments are also made by the current adapter | Staff only for staff metrics/payment data |
 | `/dashboard` member view | Show upcoming sessions, own receipts/payments, own subscriptions | TrainingSession, Payment, MemberMembership, Member | `GET /dashboard/` must provide only the signed-in member's payment/subscription rows | Authenticated member; strictly own records |
 | Homepage and `/sports` | Browse and search sports | Sport | `GET /sports/` | Public list for homepage; authenticated access may also be allowed |
@@ -44,7 +44,7 @@
 
 ## Current request and data conventions
 
-- The frontend's default API base is `/api`; the target contract in this specification is versioned at `/api/v1`. The frontend base URL must be configured to `/api/v1` (or its endpoint constants adjusted) before using the target routes.
+- The frontend's default API base is `/api`, and that is the implemented route prefix. The separately maintained `/api/v1/` inventory remains a proposed future contract, not the route prefix to configure now.
 - Frontend data uses snake_case entity fields and relationship IDs, with read-only display names such as `sport_name`, `coach_name`, `member_name`, and `session_label`.
 - Checkout currently uses a TypeScript `CheckoutInput` with `paymentMode` and `utr`; the existing contract should preserve those names or document a deliberate adapter mapping.
 - Session and attendance forms use `sport_id`, `coach_id`, `facility_id`, `member_id`, and `session_id` in TypeScript. The HTTP adapter maps these to relation fields `sport`, `coach`, `facility`, `member`, and `session` in JSON.
@@ -53,9 +53,8 @@
 
 ## Authentication and authorization requirements
 
-- Use either the existing session-cookie mode (credentials included, CSRF header on unsafe requests) or complete the bearer-token flow. Do not mix the two contracts implicitly.
-- In session mode, login/signup must establish a server session and return an `AuthUser` shape. Logout must invalidate the server session. A refresh endpoint is not required for cookie sessions.
-- In bearer mode, define token issue, storage, expiry, and refresh. The current frontend has no refresh call and does not save a token returned from login; this mode is not integration-ready.
+- The current API uses application JWT bearer access tokens in memory and an HttpOnly rotating refresh cookie with CSRF checks. Do not store the refresh token in localStorage.
+- Login/signup return application access JWTs and an `AuthUser` shape, and set a refresh cookie. Logout blacklists the refresh credential. The frontend refreshes access tokens using the CSRF-protected cookie flow.
 - Server-side authorization is mandatory. `RequireAuth` and `RequireStaff` are client navigation guards only.
 - Public `/` calls sports and tournament list queries before authentication, so those list responses must be anonymous-accessible or exposed through a dedicated public summary endpoint.
 - Member dashboard responses must be scoped by the authenticated server identity, never by a client-provided member ID.
@@ -70,6 +69,6 @@
 
 - 19 concrete frontend routes plus the wildcard route.
 - 14 collection resource methods in `DataService`.
-- 27 `DataService` methods total: 25 currently issue HTTP requests in API mode; checkout and receipt intentionally return `501` without sending a request.
-- One extra `/auth/me/` endpoint constant is unused by current `AuthContext`.
-- Schema-level field/constraint coverage is provisional until the separately supplied schema is checked.
+- 29 `DataService` methods total: 27 issue HTTP requests in API mode; checkout and receipt intentionally return `501` without sending a request.
+- Authentication integration includes `GET /auth/me/` and uses it to restore the server-verified identity after refresh.
+- Schema mapping describes the fresh Django-managed schema. No external MySQL schema was supplied or live MySQL connection verified.

@@ -52,13 +52,17 @@ Playwright end-to-end tests require Chromium; install it once with `npx playwrig
 
 ## Deployment and API
 
-- [Deployment guide](docs/deployment.md)
-- [Frontend/API contract and current integration gaps](docs/api-contract.md)
-- [Implementation and QA audit](docs/frontend-audit.md)
+- [Google Login credentials setup](AUTH.md)
+- [Authentication flow](AUTHENTICATION_SETUP.md)
+- [MySQL setup and schema mapping](DATABASE_SETUP.md)
+- [Implemented API reference](API_DOCUMENTATION.md)
+- [Production deployment](DEPLOYMENT.md)
+- [Frontend/API adapter contract](docs/api-contract.md)
+- [Frontend implementation and QA audit](docs/frontend-audit.md)
 
 The frontend is published separately at [suyash2q-eng/sports-club-management-frontend](https://github.com/suyash2q-eng/sports-club-management-frontend) so this Django repository can keep its existing tracking scope. The standalone repository contains the React app, Yeager display font and license, tests, Vercel SPA rewrite, and deployment/API documentation.
 
-API mode is selected with `VITE_ENABLE_SEED_DATA=false`. The current Django project provides template-based authentication/checkout/receipts, not the full JSON contract needed by the SPA; see the API contract before connecting a production backend.
+API mode is selected with `VITE_ENABLE_SEED_DATA=false`. The Django API provides Google/password login, JWT refresh/logout, authenticated profile and health endpoints, plus protected resource APIs. JSON checkout, receipts, and payment approval remain page-based or unimplemented in the React adapter; see `API_DOCUMENTATION.md` for the exact boundary.
 
 ## Django template reference
 
